@@ -1053,4 +1053,378 @@
 		"en"	"If you declare yourself as {gold}Vestan{default}, help me out instead of fighting me Beep_G"
 		"ko"	"너가 너 자신을 {gold}베스타인{default} 이라고 칭한다면 나와 싸우지 말고 날 도와라, Beep_G"
 	}
+	//	Oshimuno
+
+	"Muhono_Revive_Talk-1"
+	{
+		"en"	"Now is not the time to fall."
+	}
+	"Muhono_Revive_Talk-2"
+	{
+		"en"	"Let me tend to your wounds."
+	}
+	"Muhono_Revive_Talk-3"
+	{
+		"en"	"We need you back in the fight, Mercenary."
+	}
+	"Muhono_Revive_Talk-4"
+	{
+		"en"	"The fight is still ongoing."
+	}
+	"Muhono_Revive_Talk-5"
+	{
+		"en"	"Your resilience is a blessing to have."
+	}
+	"Muhono_Standard_Talk-1-1"
+	{
+		"en"	"I'm wearing a disguise ok?"
+	}
+	"Muhono_Standard_Talk-1-2"
+	{
+		"en"	"I don't typically wear these types of clothes."
+	}
+	"Muhono_Standard_Talk-2"
+	{
+		"en"	"You're welcome to join me after this mission is done y'know."
+	}
+	"Muhono_Standard_Talk-3-1"
+	{
+		"en"	"I need to study your constructs."
+	}
+	"Muhono_Standard_Talk-3-2"
+	{
+		"en"	"They're so innovative."
+	}
+	"Muhono_Standard_Talk-4"
+	{
+		"en"	"The flora of Oshimuno is unlike anything else on Irln."
+	}
+	"Muhono_Standard_Talk-5"
+	{
+		"en"	"Once we're done here you should comeback for some of the street food. It's delicious."
+	}
+	"Muhono_Standard_Talk-6"
+	{
+		"en"	"Keep following me. I know ways past their patrols."
+	}
+	"Muhono_Standard_Talk-7-1"
+	{
+		"en"	"Can you tell us more about this {purple}Curtain{default} you guys went through? Our intel on it is very limited."
+	}
+	"Muhono_Standard_Talk-7-2"
+	{
+		"en"	"It's {crimson}classified{default}? Oh well..."
+	}
+ 	"Muhono_Standard_Talk-8"
+	{
+		"en"	"Sometimes I forget how beautiful this land is at night."
+	}
+	"Muhono_Standard_Talk-9"
+	{
+		"en"	"With every skirmish we get closer to our objective."
+	}
+	"Muhono_Standard_Talk-10"
+	{
+		"en"	"Today's the day the people will look up and see hope."
+	}
+	"Muhono_Standard_Talk-11"
+	{
+		"en"	"This is the only method to change the fate of Oshimuno."
+	}
+	"Muhono_Standard_Talk-12-1"
+	{
+		"en"	"Your weapons fascinate me."
+	}
+	"Muhono_Standard_Talk-12-2"
+	{
+		"en"	"Just how large your arsenal must be to wield them so carelessly?"
+	}
+	"Muhono_Standard_Talk-13"
+	{
+		"en"	"I have hundreds of stories to tell about this place but now is not the time."
+	}
+	"Muhono_Standard_Talk-14"
+	{
+		"en"	"Why do you dance like that?"
+	}
+	"Muhono_Standard_Talk-15"
+	{
+		"en"	"Your level of cooperation is truly unmatched."
+	}
+	"Muhono_Standard_Talk-16"
+	{
+		"en"	"{crimson}HEY!{default} Don't touch my tail like that."
+	}
+	"Muhono_Standard_Talk-17-1"
+	{
+		"en"	"This island is naturally resistant to influences of outside energies like {darkblue}Chaos.{default}"
+	}
+	"Muhono_Standard_Talk-17-2"
+	{
+		"en"	"We still to this day don't know how or why this happens."
+	}
+	"Muhono_Standard_Talk-18-1"
+	{
+		"en"	"Come on now. You've interfered in entire wars before."
+	}
+	"Muhono_Standard_Talk-18-2"
+	{
+		"en"	"Surely you can handle overthrowing a government."
+	}
+	"Muhono_Standard_Talk-19"
+	{
+		"en"	"I should have enough syringes for all of you."
+	}
+	"Muhono_Standard_Talk-20"
+	{
+		"en"	"There's never been a recorded case of a {cyan}Dweller{default} or {cyan}Abyssal{default} appearing on Oshimuno."
+	}
+	"Muhono_Standard_Talk-21-1"
+	{
+		"en"	"The Xeno{green} infection did once ravage this place."
+	}
+	"Muhono_Standard_Talk-21-2"
+	{
+		"en"	"Yet it seemingly died out after some time."
+	}
+	"Muhono_Standard_Talk-22-1"
+	{
+		"en"	"No need to look after me."
+	}
+	"Muhono_Standard_Talk-22-2"
+	{
+		"en"	"I'm more than capable of fighting for myself."
+	}
+	"Muhono_W10_Talk-1-1"
+	{
+		"en"	"Keep your eyes out for any suspicious activity."
+	}
+	"Muhono_W10_Talk-1-2"
+	{
+		"en"	"Anyone could be a secret agent working for Tarakeno."
+	}
+	"Muhono_W10_Talk-2"
+	{
+		"en"	"Don't forget that our goal is the Dance club."
+	}
+	"Muhono_W10_Talk-3-1"
+	{
+		"en"	"Getting in contact with you was quite a pain."
+	}
+	"Muhono_W10_Talk-3-2"
+	{
+		"en"	"Thankfully that {purple}Queen{default} was able to deliver my message."
+	}
+	"Muhono_W10_Talk-4"
+	{
+		"en"	"We'll move onto the HQ afterwards."
+	}
+	"Muhono_W10_Talk-5"
+	{
+		"en"	"There's a large stockpile of weapons in a nearby outpost in the (club name)."
+	}
+	"Muhono_W10_Talk-6"
+	{
+		"en"	"Years of waiting and planning went into today's rebellion."
+	}
+	"Muhono_W10_Talk-7-1"
+	{
+		"en"	"We should hurry."
+	}
+	"Muhono_W10_Talk-7-2"
+	{
+		"en"	"We don't know when the main Tarakeno forces will notice our presence."
+	}
+	"Muhono_W10_Talk-8-1"
+	{
+		"en"	"Most civilians are currently tending to the fallen at the Central Hakaba."
+	}
+	"Muhono_W10_Talk-8-2"
+	{
+		"en"	"So we don't have to worry that much about colleteral damage."
+	}
+	"Muhono_W10_Talk-9-1"
+	{
+		"en"	"Don't feel guilty about killing them."
+	}
+	"Muhono_W10_Talk-9-2"
+	{
+		"en"	"Loyalty is Tarakeno's most sought after virtue."
+	}
+	"Muhono_W10_Talk-10-1"
+	{
+		"en"	"Not ready for the fight? That's fine."
+	}
+	"Muhono_W10_Talk-10-2"
+	{
+		"en"	"I will leave you to prepare thoroughly."
+	}
+	"Muhono_W10_Talk-7"
+	{
+		"en"	""
+	}
+	"Muhono_W10_Talk-7"
+	{
+		"en"	""
+	}
+	"Muhono_W10_Talk-7"
+	{
+		"en"	""
+	}
+	"Muhono_W10_Talk-7"
+	{
+		"en"	""
+	}
+	"Muhono_W20_Talk-1"
+	{
+		"en"	"The music in (club name) is always so loud..."
+	}
+	"Muhono_W20_Talk-2"
+	{
+		"en"	"Do you think I could order a drink in the middle of all this chaos?"
+	}
+	"Muhono_W20_Talk-3-1"
+	{
+		"en"	"This club has every game imaginable."
+	}
+	"Muhono_W20_Talk-3-2"
+	{
+		"en"	"Just remember that the house always wins in the end."
+	}
+	"Muhono_W20_Talk-4"
+	{
+		"en"	"Sometimes you're just forced to live with the hand you've been dealt."
+	}
+	"Muhono_W20_Talk-5"
+	{
+		"en"	"We just need to reach the other side of the club."
+	}
+	"Muhono_W20_Talk-6"
+	{
+		"en"	"I don't know how they built those boomboxes nor how they're seemingly invincible."
+	}
+	"Muhono_W20_Talk-7"
+	{
+		"en"	""
+	}
+	"Muhono_W20_Talk-7"
+	{
+		"en"	""
+	}
+	"Muhono_W20_Talk-7"
+	{
+		"en"	""
+	}
+	"Muhono_W20_Talk-7"
+	{
+		"en"	""
+	}
+	"Muhono_W20_Talk-7"
+	{
+		"en"	""
+	}
+	"Muhono_W20_Talk-7"
+	{
+		"en"	""
+	}
+	"Muhono_W20_Talk-7"
+	{
+		"en"	""
+	}
+	"Muhono_W20_Talk-7"
+	{
+		"en"	""
+	}
+	"Muhono_W30_Talk-1-1"
+	{
+		"en"	"Don't touch the trees."
+	}
+	"Muhono_W30_Talk-1-2"
+	{
+		"en"	"{crimson}You never know what they could do to you.{default}"
+	}
+	"Muhono_W30_Talk-2"
+	{
+		"en"	"Stay vigilant. He could strike again at any moment"
+	}
+	"Muhono_W30_Talk-3"
+	{
+		"en"	"The Spirits seen irritated today."
+	}
+	"Muhono_W30_Talk-4"
+	{
+		"en"	"We need to infiltrate the HQ through the forest despite the danger."
+	}
+	"Muhono_W30_Talk-5"
+	{
+		"en"	"Every Spirit here is a soul twisted by the map nature of this land."
+	}
+	"Muhono_W30_Talk-6"
+	{
+		"en"	"The hardest part of our journey has yet to come."
+	}
+	"Muhono_W30_Talk-7-1"
+	{
+		"en"	"Encountering Antayoto in the club was NOT part of the plan."
+	}
+	"Muhono_W30_Talk-7-2"
+	{
+		"en"	"Why the HELL was he napping there!?"
+	}
+	"Muhono_W30_Talk-8-1"
+	{
+		"en"	"Please don't damage any of the shrines here."
+	}
+	"Muhono_W30_Talk-8-2"
+	{
+		"en"	"I don't want to piss off more people than necessary."
+	}
+	"Muhono_W30_Talk-9-1"
+	{
+		"en"	"These Spirit Rituals always creep me out."
+	}
+	"Muhono_W30_Talk-9-2"
+	{
+		"en"	"How can people dedicate their whole lives to practicing such things?"
+	}
+	"Muhono_W30_Talk-11"
+	{
+		"en"	""
+	}
+	"Muhono_W30_Talk-12"
+	{
+		"en"	""
+	}
+	"Muhono_W30_Talk-13"
+	{
+		"en"	""
+	}
+	"Muhono_W30_Talk-14"
+	{
+		"en"	""
+	}
+	"Muhono_W30_Talk-15"
+	{
+		"en"	""
+	}
+	"Muhono_W35_Talk-1"
+	{
+		"en"	"We're so close to the end."
+	}
+	"Muhono_W35_Talk-2"
+	{
+		"en"	"Focus on moving forward. Don't look back."
+	}
+	"Muhono_W35_Talk-3"
+	{
+		"en"	""
+	}
+	"Muhono_W35_Talk-4"
+	{
+		"en"	""
+	}
+	"Muhono_W35_Talk-5"
+	{
+		"en"	""
+	}
 }

@@ -232,15 +232,17 @@ static void ClotDeath(int entity)
 {
 	OshimunoSpiritualist npc = view_as<OshimunoSpiritualist>(entity);
 
+	int orbhealth = ReturnEntityMaxHealth(npc.index);
 	float pos[3]; GetEntPropVector(npc.index, Prop_Data, "m_vecAbsOrigin", pos);
 	float ang[3]; GetEntPropVector(npc.index, Prop_Data, "m_angRotation", ang);
 	int ent = NPC_CreateByName("npc_oshimuno_spirit_orb", -1, pos, ang, GetTeam(npc.index));
 
 	if(ent > MaxClients)
 	{
-				
 		if(GetTeam(npc.index) != TFTeam_Red)
-		NpcAddedToZombiesLeftCurrently(ent, true);
+			NpcAddedToZombiesLeftCurrently(ent, true);
+		SetEntProp(entity, Prop_Data, "m_iHealth", orbhealth);
+		SetEntProp(entity, Prop_Data, "m_iMaxHealth", orbhealth);
 	}
 
 	if(!npc.m_bGib)

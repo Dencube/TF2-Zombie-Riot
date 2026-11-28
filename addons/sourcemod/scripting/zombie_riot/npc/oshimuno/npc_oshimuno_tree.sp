@@ -1,5 +1,5 @@
 #pragma semicolon 1
-#pragma newdecls required //TODO: tree attacks are kinda broken when they're last || also fix their attacks activating when others are still alive
+#pragma newdecls required
 
 static const char g_DeathSounds[][] =
 {
@@ -13,18 +13,13 @@ static char gExplosive1;
 static char gLaser1;
 
 static int TCONE_COLOR[3] = { 245, 180, 255 };
-static bool g_TreeConeFillOk = false;
 static int g_TreeConeLaser = -1;
 
-#define TCONE_FILL_MAT "laststand/fill_cone45_v2.vmt"
 #define TCONE_RADIUS 160.0
 #define TCONE_MELEE_ARC 90.0			// punch hit radius
 #define TCONE_HALFANGLE 60.0	    	// angle based on relative north, 22.5 = a 45 degree cone
 #define TCONE_LIFESPAN 0.75	    	// how long the cone lasts before disappearing
 #define TCONE_OUTLINE_ALPHA 200
-#define TCONE_FILL_ALPHA 90			// 0 disables the pie sheet entirely
-#define TCONE_FILL_FWD 0.7071
-#define TCONE_FILL_LEFT 0.0
 #define TCONE_INTERVAL 2.5
 #define TCONE_MELEE_DAMAGE 100.0
 #define TCONE_DAMAGE 100.0
@@ -41,16 +36,6 @@ void OshimunoTreeOnMapStart()
 	gLaser1 = PrecacheModel("materials/sprites/laser.vmt");
 	g_TreeConeLaser = PrecacheModel("sprites/laserbeam.vmt");
 	PrecacheModel(TCONE_LOG_MODEL);
-	char path[PLATFORM_MAX_PATH];
-	FormatEx(path, sizeof(path), "materials/%s", TCONE_FILL_MAT);
-	g_TreeConeFillOk = FileExists(path, true);
-	if(g_TreeConeFillOk)
-	{
-		AddFileToDownloadsTable(path);
-		ReplaceString(path, sizeof(path), ".vmt", ".vtf");
-		AddFileToDownloadsTable(path);
-		PrecacheModel(TCONE_FILL_MAT);
-	}
 	NPCData data;
 	strcopy(data.Name, sizeof(data.Name), "Cherry Blossom");
 	strcopy(data.Plugin, sizeof(data.Plugin), "npc_oshimuno_tree");
@@ -67,9 +52,9 @@ int OshimunoTree_ID()
 	return NPCID;
 }
 
-static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team)
+static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team, const char[] data)
 {
-	return OshimunoTree(vecPos, vecAng, team);
+	return OshimunoTree(vecPos, vecAng, team, data);
 }
 
 methodmap OshimunoTree < CClotBody
@@ -79,12 +64,18 @@ methodmap OshimunoTree < CClotBody
 		public get()							{ return fl_AbilityOrAttack[this.index][0]; }
 		public set(float TempValueForProperty) 	{ fl_AbilityOrAttack[this.index][0] = TempValueForProperty; }
 	}
-	property float m_flNextConeAttack
+	property float m_flEnrageDelay
 	{
 		public get()							{ return fl_AbilityOrAttack[this.index][1]; }
 		public set(float TempValueForProperty) 	{ fl_AbilityOrAttack[this.index][1] = TempValueForProperty; }
 	}
-	public OshimunoTree(float vecPos[3], float vecAng[3], int ally)
+	property float m_flNextConeAttack
+	{
+		public get()							{ return fl_AbilityOrAttack[this.index][2]; }
+		public set(float TempValueForProperty) 	{ fl_AbilityOrAttack[this.index][2] = TempValueForProperty; }
+	}
+	
+	public OshimunoTree(float vecPos[3], float vecAng[3], int ally, const char[] data)
 	{
 		OshimunoTree npc = view_as<OshimunoTree>(CClotBody(vecPos, vecAng, "models/props_japan/sakura_tree01.mdl", "1.5", "1000", ally));
 		SetEntityRenderColor(npc.index, 245, 180, 255);
@@ -110,6 +101,7 @@ methodmap OshimunoTree < CClotBody
 		npc.m_flMeleeArmor = 1.35;
 		npc.m_bDissapearOnDeath = true;
 		npc.m_flNextConeAttack = 0.0;
+		npc.m_flEnrageDelay = 0.0;
 
 		int Decision = TeleportDiversioToRandLocation(npc.index, true, 2000.0, 1000.0, .NeedLOSPlayer = true);
 		switch(Decision)
@@ -136,22 +128,25 @@ methodmap OshimunoTree < CClotBody
 				//todo code on what to do if random teleport is disabled
 			}
 		}
-		if(ally != TFTeam_Red)
+		if(StrContains(data, "spawn_notif") != -1)
 		{
-			if(LastSpawnDiversio < GetGameTime())
+			if(ally != TFTeam_Red)
 			{
-				EmitSoundToAll("weapons/sniper_railgun_world_reload.wav", _, _, _, _, 1.0);	
-				EmitSoundToAll("weapons/sniper_railgun_world_reload.wav", _, _, _, _, 1.0);	
-				for(int client_check=1; client_check<=MaxClients; client_check++)
+				if(LastSpawnDiversio < GetGameTime())
 				{
-					if(IsClientInGame(client_check) && !IsFakeClient(client_check))
+					EmitSoundToAll("weapons/sniper_railgun_world_reload.wav", _, _, _, _, 1.0);	
+					EmitSoundToAll("weapons/sniper_railgun_world_reload.wav", _, _, _, _, 1.0);	
+					for(int client_check=1; client_check<=MaxClients; client_check++)
 					{
-						SetGlobalTransTarget(client_check);
-						ShowGameText(client_check, "voice_player", 1, "%t", "The forest grows rapidly");
+						if(IsClientInGame(client_check) && !IsFakeClient(client_check))
+						{
+							SetGlobalTransTarget(client_check);
+							ShowGameText(client_check, "voice_player", 1, "%t", "The trees surround you");
+						}
 					}
 				}
+				LastSpawnDiversio = GetGameTime() + 10.0;
 			}
-			LastSpawnDiversio = GetGameTime() + 20.0;
 		}
 		return npc;
 	}
@@ -183,14 +178,26 @@ static void ClotThink(int iNPC)
 		npc.m_iTarget = target;
 		npc.m_flGetClosestTargetTime = gameTime + GetRandomRetargetTime();
 	}
-	if(!npc.Anger) //if trees are the last thing alive get enraged and start chasing
+	if(!npc.Anger) //if trees are the last thing alive get enraged and start chasing after a delay
 	{
-		if(npc.m_flRecheckIfAlliesDead < GetGameTime())
+		if(npc.m_flRecheckIfAlliesDead < gameTime &&! npc.m_flEnrageDelay)
 		{
 			if(!IsValidAlly(npc.index, GetClosestAlly(npc.index)))
 			{
-				npc.Anger = true;
+				npc.m_flEnrageDelay = gameTime + 3.0;
 				fl_TotalArmor[npc.index] = 0.66;
+			}
+		}
+		if(npc.m_flEnrageDelay)
+		{
+			if(IsValidAlly(npc.index, GetClosestAlly(npc.index)))
+			{
+				npc.m_flEnrageDelay = 0.0;
+				fl_TotalArmor[npc.index] = 1.0;
+			}
+			if(npc.m_flEnrageDelay < gameTime)
+			{
+				npc.Anger = true;
 				SetEntityRenderColor(npc.index, 255, 0, 0); // red because they're PISSED
 			}
 		}
@@ -480,41 +487,6 @@ static void OshimunoTreeDrawCone(const float apex[3], float yawDeg)
 		}
 		prev = at;
 	}
-	if(TCONE_FILL_ALPHA <= 0 || !g_TreeConeFillOk)
-		return;
-
-	int spr = CreateEntityByName("env_sprite_oriented");
-	if(spr <= MaxClients || !IsValidEntity(spr))
-		return;
-
-	char buffer[48];
-	DispatchKeyValue(spr, "model", TCONE_FILL_MAT);
-	FormatEx(buffer, sizeof(buffer), "%.3f", (TCONE_RADIUS * 0.5) / 32.0);
-	DispatchKeyValue(spr, "scale", buffer);
-	DispatchKeyValue(spr, "rendermode", "1");	
-	FormatEx(buffer, sizeof(buffer), "%d %d %d", TCONE_COLOR[0], TCONE_COLOR[1], TCONE_COLOR[2]);
-	DispatchKeyValue(spr, "rendercolor", buffer);
-	IntToString(TCONE_FILL_ALPHA, buffer, sizeof(buffer));
-	DispatchKeyValue(spr, "renderamt", buffer);
-	DispatchKeyValue(spr, "spawnflags", "1");	
-	float ang[3];
-	ang[0] = 90.0;
-	ang[1] = yawDeg + 45.0;
-	FormatEx(buffer, sizeof(buffer), "%.0f %.0f 0", ang[0], ang[1]);
-	DispatchKeyValue(spr, "angles", buffer);
-	DispatchSpawn(spr);
-	float fwdRad = yawDeg * FLOAT_PI / 180.0;
-	float leftRad = (yawDeg + 90.0) * FLOAT_PI / 180.0;
-	float at[3];
-	at[0] = apex[0] + (Cosine(fwdRad) * TCONE_RADIUS * TCONE_FILL_FWD)
-		+ (Cosine(leftRad) * TCONE_RADIUS * TCONE_FILL_LEFT);
-	at[1] = apex[1] + (Sine(fwdRad) * TCONE_RADIUS * TCONE_FILL_FWD)
-		+ (Sine(leftRad) * TCONE_RADIUS * TCONE_FILL_LEFT);
-	at[2] = apex[2] + 4.0;
-	TeleportEntity(spr, at, ang, NULL_VECTOR);
-	SetEdictFlags(spr, (GetEdictFlags(spr) & ~(FL_EDICT_DONTSEND | FL_EDICT_PVSCHECK)) | FL_EDICT_ALWAYS);
-
-	CreateTimer(TCONE_LIFESPAN, Timer_RemoveEntity, EntIndexToEntRef(spr), TIMER_FLAG_NO_MAPCHANGE);
 }
 
 static void OshimunoTreeSpawnLog(const float playerPos[3])
@@ -617,6 +589,6 @@ static void ClotDeath(int entity)
 	if(IsValidEntity(npc.m_iWearable4))
 		RemoveEntity(npc.m_iWearable4);
 	
-	if(IsValidEntity(npc.m_iWearable5))
-		RemoveEntity(npc.m_iWearable5);
+	if(IsValidEntity(npc.m_iWearable9))
+		RemoveEntity(npc.m_iWearable9);
 }
