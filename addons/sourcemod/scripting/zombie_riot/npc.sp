@@ -1322,6 +1322,7 @@ void NPC_ConfigSetup()
 	OshimunoRookOnMapStart();
 	OshimunoBishopOnMapStart();
 	OshimunoFallenPieceOnMapStart();
+	OshimunoSteamMachinationOnMapStart();
 	
 }
 
@@ -2896,6 +2897,7 @@ Action NpcSpecificOnTakeDamage(int victim, int &attacker, int &inflictor, float 
 #include "npc/oshimuno/npc_oshimuno_rook.sp"
 #include "npc/oshimuno/npc_oshimuno_bishop.sp"
 #include "npc/oshimuno/npc_oshimuno_fallen_piece.sp"
+#include "npc/oshimuno/npc_oshimuno_steam_machination.sp"
 
 //unused for now
 #include "npc/oshimuno/npc_oshimuno_flogger.sp"
