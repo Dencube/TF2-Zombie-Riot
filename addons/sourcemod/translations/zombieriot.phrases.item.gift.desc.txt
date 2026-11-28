@@ -2423,6 +2423,16 @@
 		"en"	"Prepare for aboslute hell!\nEnemies have a chance to obtain prefixes, if they do, they gain massive buffs aswell.\nBosses and raids gain prefixes guranteed but arent extra buffed\nRaids have infinite time.\nPrefixes can stack."
 		"ko"	"완전한 지옥이로구나!\n적들이 확률적으로 접두사를 얻으며, 이 경우 큰 버프 역시 얻습니다.\n보스, 레이드는 반드시 접두사를 얻지만 추가 버프를 받지 않습니다.\n레이드 시간이 무제한이 됩니다.\n접두사는 중첩 가능합니다."
 	}
+	"Bad Balance"
+	{
+		"en"	"Bad Balance"
+		"ko"	"끔찍한 밸런싱"
+	}
+	"Bad Balance Desc"
+	{
+		"en"	"Enemies have been ''Rebalanced'' to be more ''fun'.\nThis is consistent per enemy except raids\nRaids are random on each spawn."
+		"ko"	"적들이 더 ''재미있도록'' 밸런스가 ''재조정'' 되었습니다.\n이 모디파이어는 레이드 외 각각의 적에게 지속적으로 적용됩니다.\n레이드 보스는 매 스폰마다 무작위로 적용됩니다."
+	}
 	"One Stand"
 	{
 		"en"	"One Stand"
@@ -2495,9 +2505,9 @@
 	}
 	"Z-Main Poison Zombie"
 	{
-		"en"		"AOUEGH - Poison Zombie"
-		"it"		"AOUEGH - Veleno Zombie"
-		"ko"		"꾸왜액 - 포이즌 좀비!"
+		"en"		"Z-Main Poison Zombie"
+		"it"		"Z-Main Velenoso Zombie"
+		"ko" 		"Z-Main 포이즌 좀비"
 	}
 	"3650 Desc"
 	{
@@ -3934,6 +3944,16 @@
 	}
 	
 	// Survival.
+	"Grigori's Cross"
+	{
+		"en"		"Grigori's Cross"
+		"ko"		"그리고리 신부의 십자가"
+	}
+	"Grigori's Cross Desc"
+	{
+		"en"		"Grigori gives this to us as thanks for helping him out with the zombies."
+		"ko"		"그리고리 신부가 좀비를 막아내는데 도움을 준 보답으로 건네주었습니다."
+	}
 	"Dropped Secret Letter"
 	{
 		"en"		"Dropped Secret Letter"
@@ -3941,7 +3961,7 @@
 	}
 	"Dropped Secret Letter Desc"
 	{
-		"en"		"Dropped on the floor after beating Blitz’s army. \nWritten on it is someone pleading for help from this machine? \nAnd it’s signed by someone named Karlas?"
+		"en"		"Dropped on the floor after fending off Blitz’s army. \nWritten on it is someone pleading for help from this machine? \nAnd it’s signed by someone named Karlas?"
 		"ko"		"블리츠크리그의 군단을 막아낸 후 바닥에서 발견했습니다.\n이 기계에게서 구해달라고 쓰여져있는데...\n''카를라스''란 인물의 서명이 있군요?"
 	}
 	"Xeno Virus Sample"
@@ -3951,18 +3971,18 @@
 	}
 	"Xeno Virus Sample Desc"
 	{
-		"en"		"A sample of the Xeno virus after we beat them in Xeno Survival. \nMaybe this will help us find the source of the infection."
-		"ko"		"제노 위협을 몰아낸 후 얻은 제노 바이러스의 샘플입니다.\n감염의 근원을 찾아내는데 도움이 될 수 있을 것 같습니다."
+		"en"		"A while after the Xeno army left victorious, we find the aftermath of their battle. \nCorpses of Xeno infecteds and other mercs lay across a ruined camp. \nBob the Second takes a sample of the infected's flesh."
+		"ko"		"제노 군단에게서 승리한 후, 전투의 여파를 눈에 담게 됩니다:\n폐허가 된 캠프 곳곳에 널부러진 제노 감염체들과 다른 용병들이죠.\n이후, 밥 2세가 감염체에게서 살점을 채취합니다."
 	}
-	"Son of Osiris’s Gift"
+	"Son of Osiris's Gift"
 	{
 		"en"		"Son of Osiris’s Gift"
 		"ko"		"오시리스의 아들의 선물"
 	}
-	"Son of Osiris’s Gift Desc"
+	"Son of Osiris's Gift Desc"
 	{
-		"en"		"Osiris gives us this for helping him and the rest of Alaxios’s army train. \nIt’s a book on how to become a Brawler…"
-		"ko"		"오시리스가 남은 알락시오스의 군단과 그의 훈련을 도운 보답으로 이것을 주었습니다.\n어떻게 난투꾼이 되는지에 대해 쓰여져있는 책이군요..."
+		"en"		"Osiris gives us this for helping him and the rest of Alaxios’s army train. \nIt’s a book on how to become a Brawler…… \nThanks, Osiris…"
+		"ko"		"오시리스가 남은 알락시오스의 군단과 그의 훈련을 도운 보답으로 이것을 주었습니다.\n어떻게 난투꾼이 되는지에 대해 쓰여져있는 책이군요...\n고마워요, 오시리스..."
 	}
 	"Broken Expidonsan Tech"
 	{
@@ -3971,18 +3991,18 @@
 	}
 	"Broken Expidonsan Tech Desc"
 	{
-		"en"		"Broken off one of the elite rogue expidonsans. \nIt appears to be stronger than Sensal's tech, at least by the look of it."
-		"ko"		"정예 이탈자 엑스피돈사인들 중 하나에게서 떨어져 나온 것입니다.\n보아하니 센살의 기술력보다 더욱 강력한 것 같군요. 최소한 보이는 것으로는요."
+		"en"		"As we're heading to the Expidonsan small base, one of us accidentally steps on this, breaking it. \nWe think it's Sensal's tech, so we bring it with us. \nWe are unaware of the mercs who got killed by a rogue Expidonsan group."
+		"ko"		"엑스피돈사 소형 기지로 이동하는 중, 우리 중 하나가 실수로 이것을 밟아 부수고 맙니다.\n센살의 기술로 생각이 되었기에, 함께 가져가기로 했죠.\n이탈자 엑스피돈사 무리에게 살해당한 용병들을 알아채지 못한 채로..."
 	}
 	"Almina's Last Hope..."
 	{
 		"en"		"Almina's Last Hope..."
 		"ko"		"알미나의 마지막 희망..."
 	}
-	"Almina's Last Hope Trophy Desc"
+	"Almina's Last Hope Trophy Desc"  
 	{
-		"en"		"You saved Almina from Whiteflower rule.\nBut can you save what’s left of Almina from the Dweller."
-		"ko"		"당신은 알미나를 배풍등의 지배에서 자유롭게 했습니다.\n하지만 드웰러에게서 알미나의 남은 도시를 구해낼 수 있을까요?"
+		"en"		"You previously saved Almina from Whiteflower's rule. Now you save it from the Dweller's attempt to advance further into it. \nBut can you save what’s left of Almina from the full Dweller army?"
+		"ko"		"당신은 과거에 알미나를 배풍등의 지배에서 자유롭게 했습니다.\n그리고 이번엔 알미나의 도심으로 침투하려는 드웰러의 시도를 저지했죠.\n하지만 몰아치는 드웰러의 군단에게서 알미나의 남은 도시를 구해낼 수 있을까요?"
 	}
 	"Alminan Badge of Honor"
 	{
@@ -3991,15 +4011,15 @@
 	}
 	"Alminan Badge of Honor Desc"
 	{
-		"en"		"Amphi gives you this for all you have done for Almina, \ndating back to before you were employed by Bob the Second."
-		"ko"		"암피가 당신이 알미나를 위해 행한 모든 것에 대한 감사로 이것을 주었습니다.\n당신이 밥 2세에게 고용되기 전의 날짜까지 거슬러 올라가네요."
+		"en"		"Amphi gives us these for all we've done for Almina. Dating back to before you were employed by Bob the Second. \nShe tells us to make sure to give the main mercs their badge."
+		"ko"		"암피가 우리가 알미나를 위해 행한 모든 것에 대한 감사로 이것들을 주었습니다.\n당신이 밥 2세에게 고용되기 전의 날짜까지 거슬러 올라가네요.\n그녀는 주력 용병들에게도 이 배지들을 꼭 전해달라고 당부합니다."
 	}
-	"Collector’s Backpack"
+	"Collector's Backpack"
 	{
 		"en"		"Collector’s Backpack"
 		"ko"		"수집가의 가방"
 	}
-	"Collector’s Backpack Desc"
+	"Collector's Backpack Desc"
 	{
 		"en"		"The backpack worn by the Aperture Collector. \nThe tech within looks extremely advanced."
 		"ko"		"애퍼처 수집가가 매고 있던 가방입니다.\n안에 들어있는 기술은 극도로 진보된 것 같습니다."
@@ -4014,15 +4034,15 @@
 		"en"		"A golden necklace with a gem at the end of it. \nRuliana gives it to us as a gift from Twirl."
 		"ko"		"끝부분에 보석이 달려있는 황금 목걸이입니다.\n루리아나가 트윌의 선물이라며 건네주었습니다."
 	}
-	"Major Voided’s Hat"
+	"Major Voided's Hat"
 	{
 		"en"		"Major Voided’s Hat"
 		"ko"		"공허화된 소령의 모자"
 	}
-	"Major Voided’s Hat Desc"
+	"Major Voided's Hat Desc"
 	{
-		"en"		"Somehow still intact after the explosion. A bit big but still usable."
-		"ko"		"어떻게인지 몰라도 폭발 이후에도 멀쩡하게 남아있습니다.\n좀 크긴 하지만 쓸 수는 있네요."
+		"en"		"Zeina gives us this after one of our Umbral Incursion runs. \nShe says she got it from encountering Voided Major Steams while saving a group of mercs from a void outbreak."
+		"ko"		"움브랄 인커젼 시뮬레이션을 완료한 후 제이나가 건네주었습니다.\n공허 재앙에서 용병 그룹을 구출하는 중 대치한 공허화된 증기 소령에게서 얻었다는군요."
 	}
 	"Avangard's Processing Core-B"
 	{
@@ -4031,8 +4051,8 @@
 	}
 	"Avangard's Processing Core-B Desc"
 	{
-		"en"		"After destroying the Radiomast at the Vestan outpost, along with the soldiers there, you find this on the ground. drop by one of the Avanguards we killed."
-		"ko"		"베스타 전초기지의 방송탑을 파괴한 후, 땅에 널부러진 병사들 사이에서 발견했습니다.\n쓰러뜨린 아방가르드 중 하나에게서 떨어져 나온 것 같습니다."
+		"en"		"As we head to meet up with Bob the First to deal with chaos problems. \nWe hear a large explosion at a Vestan outpost. \nFrom the sky, this drops down in front of us, and we take it with us.\nMaybe we'll have some use for it \nWill be changes soon to fit the current lore."
+		"ko"		"혼돈 사태를 해결하기 위해 밥 1세와 합류하러 이동하는 중, 베스타 전초기지에서 커다란 폭발이 일어납니다.\n하늘에서 이 무언가가 떨어졌고, 그것을 가져가기로 합니다. 어쩌면 우리가 활용할 수 있을지도요."
 	}
 	"Ancient Demon Horn"
 	{
@@ -4041,18 +4061,18 @@
 	}
 	"Ancient Demon Horn Desc"
 	{
-		"en"		"Broken off an Ancient Demon we killed. \nWe have no idea what to use it for…"
-		"ko"		"처치한 고대 악마에게서 부러져 나온 뿔입니다.\n어디에 써야할지 도통 모르겠군요..."
-	}
-	"Warped Crystal"
+		"en"		"Broken off an Ancient Demon we killed. \nWe bring it back with us to understand these demons."
+		"ko"		"처치한 고대 악마에게서 부러져 나온 뿔입니다.\n이 악마들에 대해 파악하기 위해 회수했습니다."
+	} 
+	"Crystallized Hand"
 	{
-		"en"		"Warped Crystal"
-		"ko"		"왜곡된 수정"
+		"en"		"Crystallized Hand"
+		"ko"		"결정화된 손"
 	}
-	"Warped Crystal Desc"
+	"Crystallized Hand Desc"
 	{
-		"en"		"Made from the combination of Chaos and Void. \nLet's hope none of us crystallizes so we don’t get encased in one of these."
-		"ko"		"혼돈과 공허가 융화되어 만들어진 수정입니다.\n우리 중 누군가 결정화 되어 이런 수정에 갇히지 않길 바라야겠죠."
+		"en"		"On our way to meet up with Bob and Twirl, we see a rift closing. This comes flying out of it. \nIt looks like it was blown off the person after they got crystallized. \nThe crystals partially encase a pistol the person was using."
+		"ko"		"밥과 트윌과 합류하기 위해 이동하던 중, 균열이 닫히는 것을 발견하게 되고, 이것이 안에서 튀어나옵니다.\n누군가 결정화되면서 분리된 것으로 보입니다.\n수정들이 그 사람이 사용하고 있던 권총 일부를 뒤덮고 있군요."
 	}
 	"Tiny Flower"
 	{

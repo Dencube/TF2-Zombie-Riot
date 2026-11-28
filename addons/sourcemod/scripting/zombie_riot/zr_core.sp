@@ -342,7 +342,8 @@ enum
 	WEAPON_BRICK = 165,
 	WEAPON_BURNINGTHUMB = 166,
 	WEAPON_RED_MIST = 167,
-	WEAPON_GUNSAW = 168
+	WEAPON_GUNSAW = 168,
+	WEAPON_OPERAMUTE = 169
 }
 
 enum
@@ -501,8 +502,6 @@ enum
 	PERK_MODE_ALL_ALLOW
 }
 
-int PapModeDo = PAP_MODE_DEFAULT;
-int PerkModeDo = PERK_MODE_DEFAULT;
 	
 bool DisableSpawnProtection;
 bool DisableRandomSpawns;
@@ -587,7 +586,6 @@ char s_MissionClient[64]; // Who hired us for the current job
 
 #include "npc.sp"	// Global NPC List
 
-#include "vscript.sp"
 #include "aprilfools_settings.sp"
 #include "building.sp"
 #include "database.sp"
@@ -772,6 +770,7 @@ char s_MissionClient[64]; // Who hired us for the current job
 #include "custom/kit_barracks.sp"
 #include "custom/kit_indexfather.sp"
 #include "custom/kit_gunsaw.sp"
+#include "custom/weapon_operamute.sp"
 
 void ZR_PluginLoad()
 {
@@ -868,7 +867,6 @@ void ZR_PluginStart()
 	Kritzkrieg_PluginStart();
 	BetWar_PluginStart();
 	Dungeon_PluginStart();
-	VScript_PluginStart();
 	IndexFather_PluginStart();
 	Format(WhatDifficultySetting_Internal, sizeof(WhatDifficultySetting_Internal), "%s", "No Difficulty Selected Yet");
 	Format(WhatDifficultySetting, sizeof(WhatDifficultySetting), "%s", "No Difficulty Selected Yet");
@@ -3196,6 +3194,28 @@ void ReviveAll(bool raidspawned = false,
 	{
 		Const2_ReviveAllBuildings(true);
 	}
+}
+
+void ReviveAll_Delayed(bool raidspawned = false,
+ bool setmusicfalse = false,
+  bool ForceFullHealth = false,
+   bool Const2_DontRespawnBuildings = false,
+  bool IsSetupRevive = false)
+{
+	DataPack pack = new DataPack();
+	pack.WriteCell(raidspawned);
+	pack.WriteCell(setmusicfalse);
+	pack.WriteCell(ForceFullHealth);
+	pack.WriteCell(Const2_DontRespawnBuildings);
+	pack.WriteCell(IsSetupRevive);
+	RequestFrame(Frame_ReviveAll, pack);
+}
+
+void Frame_ReviveAll(DataPack pack)
+{
+	pack.Reset();
+	ReviveAll(pack.ReadCell(), pack.ReadCell(), pack.ReadCell(), pack.ReadCell(), pack.ReadCell());
+	delete pack;
 }
 
 float XpFloatGive[MAXPLAYERS];

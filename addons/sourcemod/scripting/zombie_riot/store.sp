@@ -674,6 +674,7 @@ static Item LastBoughtWeapon[MAXPLAYERS];
 
 static bool HasMultiInSlot[MAXPLAYERS][6];
 static Function HolsterFunc[MAXPLAYERS] = {INVALID_FUNCTION, ...};
+static bool HasBlacklistOrWhitelist;
 
 bool IsInLoadoutMenu(int client)
 {
@@ -847,7 +848,7 @@ stock float CooldownReductionAmount(int client)
 		Cooldown *= 0.75;
 	}
 	if(i_CurrentEquippedPerk[client] & PERK_ENERGY_DRINK)
-		Cooldown *= 0.85;
+		Cooldown *= 0.8;
 	if(i_CurrentEquippedPerk[client] & PERK_ENERGY_DRINK_X)
 		Cooldown *= 0.6;
 		
@@ -1224,6 +1225,8 @@ static void ConfigSetup(int section, KeyValues kv, int hiddenType, bool noKits, 
 	bool isItem = cost >= 0;
 	
 	char buffer[128], buffers[12][32];
+	
+	HasBlacklistOrWhitelist = false;
 
 	Item item;
 	item.Section = section;
@@ -1274,6 +1277,8 @@ static void ConfigSetup(int section, KeyValues kv, int hiddenType, bool noKits, 
 				}
 			}
 		}
+		
+		HasBlacklistOrWhitelist = true;
 	}
 
 	item.Starter = view_as<bool>(kv.GetNum("starter"));
@@ -1951,6 +1956,10 @@ void Store_BuyNamedItem(int client, const char name[64], bool free)
 				int base = info.Cost;
 				ItemCost(client, item, info.Cost);
 
+				// Don't try to buy an item we already own
+				if (item.Owned[client] > 0)
+					return;
+				
 				if(info.Cost > 0 && free)
 					return;
 				
@@ -2145,7 +2154,8 @@ void Store_ResetClient(int client)
 		StarterCashMode[client] = false;
 	}
 	static Item item;
-	int length = StoreItems.Length;
+	// Clients can connect before the store configuration has been loaded.
+	int length = StoreItems ? StoreItems.Length : 0;
 	for(int i; i<length; i++)
 	{
 		StoreItems.GetArray(i, item);
@@ -5314,7 +5324,7 @@ static void LoadoutPage(int client, bool last = false)
 	
 	char buffer[64];
 	
-	if(!CvarDisableAutoLoadouts.BoolValue)
+	if(AutoLoadouts_IsEnabled())
 	{
 		Format(buffer, sizeof(buffer), "[%T]", "Autoloadout Page", client);
 		menu.AddItem("-123", buffer, ITEMDRAW_DEFAULT);
@@ -5657,6 +5667,7 @@ void Store_ApplyAttribs(int client)
 	map.SetValue("527", 1.0);// no tf2 afterburn
 	map.SetValue("4049", 1.0);// Elemental Res
 	map.SetValue("68", ClassForStats == TFClass_Scout ? -1.0 : 0.0);
+	map.SetValue("405", 1.0);// max mana
 	
 	if(PapModeDo == PAP_MODE_BUILDING_ONLY)
 	{
@@ -8184,6 +8195,12 @@ void Store_HandleAutoPurchases()
 			}
 		}
 		
+		if (AutoPapList[client].Length == 0)
+		{
+			delete AutoPapList[client];
+			continue;
+		}
+		
 		if (kitIndex != -1)
 		{
 			// If we upgraded a kit, remove dupe pending upgrades from the same kit
@@ -8309,4 +8326,9 @@ int Store_GetClientWeaponEntityFromStoreIndex(int client, int index)
 	}
 	
 	return -1;
+}
+
+bool Store_HasBlacklistOrWhitelist()
+{
+	return HasBlacklistOrWhitelist;
 }
