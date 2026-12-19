@@ -49,9 +49,9 @@ void OshimunoAvengerOnMapStart()
 	NPC_Add(data);
 }
 
-static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team)
+static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team, const char[] data)
 {
-	return OshimunoAvenger(vecPos, vecAng, team);
+	return OshimunoAvenger(vecPos, vecAng, team, data);
 }
 
 methodmap OshimunoAvenger < CClotBody
@@ -61,10 +61,25 @@ methodmap OshimunoAvenger < CClotBody
 		public get()							{ return fl_AbilityOrAttack[this.index][0]; }
 		public set(float TempValueForProperty) 	{ fl_AbilityOrAttack[this.index][0] = TempValueForProperty; }
 	}
-	property int m_iAlliesDead
+	property int m_iAlliesDeadTemp
 	{
 		public get()							{ return i_OverlordComboAttack[this.index]; }
 		public set(int TempValueForProperty) 	{ i_OverlordComboAttack[this.index] = TempValueForProperty; }
+	}
+	property int m_iAlliesDeadPerm
+	{
+		public get()							{ return i_TimesSummoned[this.index]; }
+		public set(int TempValueForProperty) 	{ i_TimesSummoned[this.index] = TempValueForProperty; }
+	}
+	property int m_iAlliesDeadTotal
+	{
+		public get()							{ return i_MedkitAnnoyance[this.index]; }
+		public set(int TempValueForProperty) 	{ i_MedkitAnnoyance[this.index] = TempValueForProperty; }
+	}
+	property int m_iEliteEnemy
+	{
+		public get()							{ return i_State[this.index]; }
+		public set(int TempValueForProperty) 	{ i_State[this.index] = TempValueForProperty; }
 	}
 	public void PlayIdleSound()
 	{
@@ -86,7 +101,8 @@ methodmap OshimunoAvenger < CClotBody
 	{
 		EmitSoundToAll(g_RangedAttackSounds[GetRandomInt(0, sizeof(g_RangedAttackSounds) - 1)], this.index, SNDCHAN_AUTO, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME);
 	}
-	public OshimunoAvenger(float vecPos[3], float vecAng[3], int ally)
+	
+	public OshimunoAvenger(float vecPos[3], float vecAng[3], int ally, const char[] data)
 	{
 		OshimunoAvenger npc = view_as<OshimunoAvenger>(CClotBody(vecPos, vecAng, "models/player/heavy.mdl", "1.0", "1000", ally));
 		float gameTime = GetGameTime(npc.index);
@@ -118,6 +134,15 @@ methodmap OshimunoAvenger < CClotBody
 
 		npc.m_iWearable4 = npc.EquipItem("head", "models/workshop/player/items/all_class/hwn2022_onimann/hwn2022_onimann_heavy.mdl");
 		SetEntProp(npc.m_iWearable4, Prop_Send, "m_nSkin", 1);
+
+		npc.m_iEliteEnemy = 0;
+		if(StrContains(data, "elite") != -1)
+		{
+			npc.m_iEliteEnemy = 1;
+			npc.m_iWearable5 = npc.EquipItem("head", "models/workshop/player/items/all_class/hwn2024_spider_sights/hwn2024_spider_sights_heavy.mdl");
+			SetEntProp(npc.m_iWearable5, Prop_Send, "m_nSkin", 1);
+			strcopy(c_NpcName[npc.index], sizeof(c_NpcName[]), "Elite Tarakeno Avenger");
+		}
 
 		SetEntProp(npc.index, Prop_Send, "m_nSkin", 1);
 		SetVariantInt(3);
@@ -153,41 +178,46 @@ static void ClotThink(int iNPC)
 
 	if(npc.m_flTimerCooldown < gameTime) // lower anger as time goes on and update stats
 	{
-		npc.m_flSpeed = 250.0 + float(npc.m_iAlliesDead) / 2;
-		fl_TotalArmor[npc.index] = 1.0 - float(npc.m_iAlliesDead) / 250;
-		if(npc.m_iAlliesDead >= 70) // above 70
+		npc.m_iAlliesDeadTotal = npc.m_iAlliesDeadPerm + npc.m_iAlliesDeadTemp;
+		if(npc.m_iAlliesDeadTotal > 100)
+			npc.m_iAlliesDeadTotal = 100;
+		npc.m_flSpeed = 250.0 + float(npc.m_iAlliesDeadTotal) / 2;
+		fl_TotalArmor[npc.index] = 1.0 - float(npc.m_iAlliesDeadTotal) / 250;
+		// drain temporary stacks
+		if(npc.m_iAlliesDeadTemp >= 70) // above 70 temp anger
 		{
-			npc.m_iAlliesDead -= 5;
+			npc.m_iAlliesDeadTemp -= 5;
 			float flPos[3], flAng[3];
 			npc.GetAttachment("eyes", flPos, flAng);
 			if(!IsValidEntity(npc.m_iWearable9))
 				npc.m_iWearable9 = ParticleEffectAt_Parent(flPos, "unusual_devilish_headmist_purple", npc.index, "eyes", {0.0,0.0,0.0}); // using wearable9 for unusuals
 		}
-		else if (npc.m_iAlliesDead >= 50) //between 70 and 50
+		else if (npc.m_iAlliesDeadTemp >= 50) //between 70 and 50 temp anger
 		{
-			npc.m_iAlliesDead -= 3;
+			npc.m_iAlliesDeadTemp -= 3;
 			if(IsValidEntity(npc.m_iWearable9))
 				CreateTimer(0.1, Timer_RemoveEntityParticle, npc.m_iWearable9, TIMER_FLAG_NO_MAPCHANGE);
 		}
-		else if(npc.m_iAlliesDead > 0) //betweeen 50 and 0
+		else if(npc.m_iAlliesDeadTemp > 0) //betweeen 50 and 0 temp anger
 		{
-			npc.m_iAlliesDead -= 2;
+			npc.m_iAlliesDeadTemp -= 2;
 		}
 
-		if(npc.m_iAlliesDead < 0) // just incase it somehow goes negative
+		if(npc.m_iAlliesDeadTemp < 0) // just incase it somehow goes negative
 		{
-			npc.m_iAlliesDead = 0;
+			npc.m_iAlliesDeadTemp = 0;
 		}
 		npc.m_flTimerCooldown = gameTime + STACKDRAIN_COOLDOWN;
 	}
-	if(npc.m_iAlliesDead >= 70) // above 70 anger
+
+	if(npc.m_iAlliesDeadTotal >= 70) // above 70  total anger
 	{
 		float flPos[3], flAng[3];
 		npc.GetAttachment("eyes", flPos, flAng);
 		if(!IsValidEntity(npc.m_iWearable9))
 			npc.m_iWearable9 = ParticleEffectAt_Parent(flPos, "unusual_devilish_headmist_purple", npc.index, "eyes", {0.0,0.0,0.0}); // using wearable9 for unusuals
 	}
-	else //below 70
+	else //below 70 total
 	{
 		if(IsValidEntity(npc.m_iWearable9))
 			CreateTimer(0.1, Timer_RemoveEntityParticle, npc.m_iWearable9, TIMER_FLAG_NO_MAPCHANGE);
@@ -249,7 +279,7 @@ static int OshimunoAvengerSelfDefense(OshimunoAvenger npc, float gameTime, int t
 {
 	if(npc.m_flNextRangedAttack < gameTime)
 	{
-		if(distance < (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 2.5))
+		if(distance < (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 3.0))
 		{
 			int Enemy_I_See = Can_I_See_Enemy(npc.index, target);
 			if(IsValidEnemy(npc.index, Enemy_I_See))
@@ -258,7 +288,14 @@ static int OshimunoAvengerSelfDefense(OshimunoAvenger npc, float gameTime, int t
 				npc.m_iTarget = Enemy_I_See;
 				float vecTarget[3]; WorldSpaceCenter(target, vecTarget);
 				float damagebonus;
-				damagebonus = 1.0 + float(npc.m_iAlliesDead / 100);
+				if(npc.m_iEliteEnemy)
+				{
+					damagebonus = 1.0 + float(npc.m_iAlliesDeadTotal / 50);
+				}
+				else
+				{
+					damagebonus = 1.0 + float(npc.m_iAlliesDeadTotal / 100);
+				}
 				npc.FaceTowards(vecTarget, 20000.0);
 				Handle swingTrace;
 				if(npc.DoSwingTrace(swingTrace, target, { 9999.0, 9999.0, 9999.0 }))
@@ -270,23 +307,23 @@ static int OshimunoAvengerSelfDefense(OshimunoAvenger npc, float gameTime, int t
 					float origin[3], angles[3];
 					view_as<CClotBody>(npc.index).GetAttachment("effect_hand_r", origin, angles);
 					ShootLaser(npc.index, "bullet_tracer02_blue", origin, vecHit, false );
-					npc.m_flNextRangedAttack = gameTime + 0.8;
+					npc.m_flNextRangedAttack = gameTime + 0.9;
 
 					if(IsValidEnemy(npc.index, target))
 					{
-						float damage = 75.0 * damagebonus;
+						float damage = 115.0 * damagebonus;
 						npc.PlayRangedSound();
 						SDKHooks_TakeDamage(target, npc.index, npc.index, damage, DMG_BULLET, -1, _, vecHit);
 					}
 				}
 				delete swingTrace;
 			}
-			if(distance > (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 3.5))
+			if(distance > (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 4.0))
 			{
 				//target is too far, try to close in
 				return 0;
 			}
-			else if(distance < (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 1.5))
+			else if(distance < (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 2.0))
 			{
 				if(Can_I_See_Enemy_Only(npc.index, target))
 				{
@@ -298,12 +335,12 @@ static int OshimunoAvengerSelfDefense(OshimunoAvenger npc, float gameTime, int t
 		}
 		else
 		{
-			if(distance > (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 3.5))
+			if(distance > (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 4.0))
 			{
 				//target is too far, try to close in
 				return 0;
 			}
-			else if(distance < (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 1.5))
+			else if(distance < (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 2.0))
 			{
 				if(Can_I_See_Enemy_Only(npc.index, target))
 				{
@@ -315,12 +352,12 @@ static int OshimunoAvengerSelfDefense(OshimunoAvenger npc, float gameTime, int t
 	}
 	else
 	{
-		if(distance > (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 3.5))
+		if(distance > (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 4.0))
 		{
 			//target is too far, try to close in
 			return 0;
 		}
-		else if(distance < (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 1.5))
+		else if(distance < (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 2.0))
 		{
 			if(Can_I_See_Enemy_Only(npc.index, target))
 			{
@@ -345,12 +382,20 @@ public void OshimunoAvengerAllyDeath(int self, int ally)
 	float SelfPos[3];
 	GetEntPropVector(self, Prop_Data, "m_vecAbsOrigin", SelfPos);
 	float flDistanceToTarget = GetVectorDistance(SelfPos, AllyPos, true);
-	if(flDistanceToTarget < (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 24.0))
+	if(flDistanceToTarget < (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 30.0))
 	{
-		npc.m_iAlliesDead += 5;
-		if(npc.m_iAlliesDead > 100)
+		npc.m_iAlliesDeadTemp += 5;
+		if(npc.m_iAlliesDeadTemp > 100)
 		{
-			npc.m_iAlliesDead = 100;
+			npc.m_iAlliesDeadTemp = 100;
+		}
+		if(npc.m_iEliteEnemy)
+		{
+			npc.m_iAlliesDeadPerm += 2;
+			if(npc.m_iAlliesDeadPerm > 70)
+			{
+				npc.m_iAlliesDeadPerm = 70;
+			}
 		}
 	}
 }
@@ -376,4 +421,7 @@ static void ClotDeath(int entity)
 	
 	if(IsValidEntity(npc.m_iWearable5))
 		RemoveEntity(npc.m_iWearable5);
+
+	if(IsValidEntity(npc.m_iWearable9))
+		CreateTimer(0.1, Timer_RemoveEntityParticle, npc.m_iWearable9, TIMER_FLAG_NO_MAPCHANGE);
 }

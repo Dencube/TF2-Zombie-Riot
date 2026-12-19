@@ -1195,6 +1195,26 @@
 	{
 		"en"	"I'm more than capable of fighting for myself."
 	}
+	"Muhono_Standard_Talk-23"
+	{
+		"en"	"Today the banner of oppression falls."
+	}
+	"Muhono_Standard_Talk-24-1"
+	{
+		"en"	"We don't use ancient scrolls to write stuff down."
+	}
+	"Muhono_Standard_Talk-24-2"
+	{
+		"en"	"What kind of rumor is that?"
+	}
+	"Muhono_Standard_Talk-25-1"
+	{
+		"en"	"If I had to compare Oshimuno to another nation on Irln."
+	}
+	"Muhono_Standard_Talk-25-2"
+	{
+		"en"	"I'd say Vesta is the most similar to us."
+	}
 	"Muhono_W10_Talk-1-1"
 	{
 		"en"	"Keep your eyes out for any suspicious activity."
@@ -1259,13 +1279,13 @@
 	{
 		"en"	"I will leave you to prepare thoroughly."
 	}
-	"Muhono_W10_Talk-7"
+	"Muhono_W10_Talk-11"
 	{
-		"en"	""
+		"en"	"You should see how beautiful the Scarletbloom lamps are at night."
 	}
-	"Muhono_W10_Talk-7"
+	"Muhono_W10_Talk-12"
 	{
-		"en"	""
+		"en"	"I don't miss the times when I thought the oppression of this land would go away on its own."
 	}
 	"Muhono_W10_Talk-7"
 	{
@@ -1305,35 +1325,35 @@
 	}
 	"Muhono_W20_Talk-7"
 	{
-		"en"	""
+		"en"	"This music hurts my ears."
 	}
-	"Muhono_W20_Talk-7"
+	"Muhono_W20_Talk-8-1"
 	{
-		"en"	""
+		"en"	"I've never been a fan of gambling."
 	}
-	"Muhono_W20_Talk-7"
+	"Muhono_W20_Talk-8-2"
 	{
-		"en"	""
+		"en"	"I don't like risking everything on uncertainty."
 	}
-	"Muhono_W20_Talk-7"
+	"Muhono_W20_Talk-9-1"
 	{
-		"en"	""
+		"en"	"People here have never heard the classic saying."
 	}
-	"Muhono_W20_Talk-7"
+	"Muhono_W20_Talk-9-2"
 	{
-		"en"	""
+		"en"	"'No crying at the Casino.'"
 	}
-	"Muhono_W20_Talk-7"
+	"Muhono_W20_Talk-10"
 	{
-		"en"	""
+		"en"	"The Tarakeno armory is right over there."
 	}
-	"Muhono_W20_Talk-7"
+	"Muhono_W20_Talk-11"
 	{
-		"en"	""
+		"en"	"No. You can't rig these machines."
 	}
-	"Muhono_W20_Talk-7"
+	"Muhono_W20_Talk-12"
 	{
-		"en"	""
+		"en"	"Numerous people have tried and they've all failed."
 	}
 	"Muhono_W30_Talk-1-1"
 	{
@@ -1387,7 +1407,7 @@
 	{
 		"en"	"How can people dedicate their whole lives to practicing such things?"
 	}
-	"Muhono_W30_Talk-11"
+	"Muhono_W30_Talk-10"
 	{
 		"en"	""
 	}
@@ -1417,14 +1437,18 @@
 	}
 	"Muhono_W35_Talk-3"
 	{
-		"en"	""
+		"en"	"You're thinking of leaving? NOW?"
 	}
 	"Muhono_W35_Talk-4"
 	{
-		"en"	""
+		"en"	"{crimson}Father{default} will reap the seeds he has sown upon this land."
 	}
-	"Muhono_W35_Talk-5"
+	"Muhono_W35_Talk-5-1"
 	{
-		"en"	""
+		"en"	"My heart beats heavy with fear."
+	}
+	"Muhono_W35_Talk-5-2"
+	{
+		"en"	"I will not let it bring me down."
 	}
 }

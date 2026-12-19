@@ -50,13 +50,18 @@ void OshimunoMobsterOnMapStart()
 	NPC_Add(data);
 }
 
-static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team)
+static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team, const char[] data)
 {
-	return OshimunoMobster(vecPos, vecAng, team);
+	return OshimunoMobster(vecPos, vecAng, team, data);
 }
 
 methodmap OshimunoMobster < CClotBody
 {
+	property int m_iEliteEnemy
+	{
+		public get()							{ return i_State[this.index]; }
+		public set(int TempValueForProperty) 	{ i_State[this.index] = TempValueForProperty; }
+	}
 	public void PlayIdleSound()
 	{
 		if(this.m_flNextIdleSound > GetGameTime(this.index))
@@ -77,8 +82,7 @@ methodmap OshimunoMobster < CClotBody
 	{
 		EmitSoundToAll(g_RangedAttackSounds[GetRandomInt(0, sizeof(g_RangedAttackSounds) - 1)], this.index, SNDCHAN_AUTO, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME);
 	}
-	
-	public OshimunoMobster(float vecPos[3], float vecAng[3], int ally)
+	public OshimunoMobster(float vecPos[3], float vecAng[3], int ally, const char[] data)
 	{
 		OshimunoMobster npc = view_as<OshimunoMobster>(CClotBody(vecPos, vecAng, "models/player/soldier.mdl", "1.0", "1000", ally));
 		
@@ -107,6 +111,15 @@ methodmap OshimunoMobster < CClotBody
 
 		npc.m_iWearable4 = npc.EquipItem("head", "models/workshop/player/items/all_class/hwn2022_onimann/hwn2022_onimann_soldier.mdl");
 		SetEntProp(npc.m_iWearable4, Prop_Send, "m_nSkin", 1);
+
+		npc.m_iEliteEnemy = 0;
+		if(StrContains(data, "elite") != -1)
+		{
+			npc.m_iEliteEnemy = 1;
+			npc.m_iWearable5 = npc.EquipItem("head", "models/workshop/player/items/all_class/hwn2024_spider_sights/hwn2024_spider_sights_soldier.mdl");
+			SetEntProp(npc.m_iWearable5, Prop_Send, "m_nSkin", 1);
+			strcopy(c_NpcName[npc.index], sizeof(c_NpcName[]), "Elite Tarakeno Mobster");
+		}
 
 		SetEntProp(npc.index, Prop_Send, "m_nSkin", 1);
 		SetVariantInt(2);
@@ -214,10 +227,22 @@ int OshimunoMobsterSelfDefense(OshimunoMobster npc, float distance, float vecTar
 			npc.FaceTowards(vecTarget, 20000.0);
 			npc.AddGesture("ACT_MP_ATTACK_STAND_PRIMARY");
 			npc.PlayRangedSound();
-			
-			npc.FireRocket(vecTarget, 60.0, 900.0);
-			
-			npc.m_flNextRangedAttack = gameTime + 1.25;
+			float damage;
+			if(npc.m_iEliteEnemy)
+			{	
+				damage = 80.0;
+				int projectile = npc.FireRocket(vecTarget, 70.0, 900.0);
+				static float ang_Look[3];
+				Initiate_HomingProjectile(projectile, npc.index, 60.0, 4.0, true, true, ang_Look, target);
+				TriggerTimerHoming(projectile);
+				npc.m_flNextRangedAttack = gameTime + 1.1;
+			}
+			else
+			{
+				damage = 60.0;
+				npc.FireRocket(vecTarget, damage, 900.0);
+				npc.m_flNextRangedAttack = gameTime + 1.25;
+			}
 		}
 	}
 	if(distance > (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 10.0))

@@ -8582,6 +8582,14 @@
 	{
 		"en" 	"Transforms trash into deadly weaponry.\n-Shoots rockets at enemies.\n-After losing enough hp, starts rapidly loading rockets and unleashes them after enough time.\n-Fires his stored rockets early when taking fatal damage."
 	}
+	"Steam Machination"
+	{
+		"en" 	"Steam Machination"
+	}
+	"Steam Machination Desc"
+	{
+		"en" 	"One of Tarakeno's greatest creations.\n-Starts out resilient and slow.\n-Enrages after enough time, enrages faster when taking damage.\n-While enraged constantly emits deadly steam and acts far faster at the cost of worse defenses."
+	}
 	"King"
 	{
 		"en" 	"King"

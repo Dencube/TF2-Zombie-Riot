@@ -29,6 +29,9 @@ static int g_TreeConeLaser = -1;
 #define TCONE_LOG_SINK 110.0
 #define TCONE_LOG_ALPHA 128
 
+#define INITIAL_ORB_SPAWN_COOLDOWN 10.0
+#define ORB_SPAWN_COOLDOWN 20.0
+
 void OshimunoTreeOnMapStart()
 {
 	PrecacheSoundArray(g_DeathSounds);
@@ -59,6 +62,11 @@ static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team, co
 
 methodmap OshimunoTree < CClotBody
 {
+	property int m_iEliteEnemy
+	{
+		public get()							{ return i_State[this.index]; }
+		public set(int TempValueForProperty) 	{ i_State[this.index] = TempValueForProperty; }
+	}
 	property float m_flRecheckIfAlliesDead
 	{
 		public get()							{ return fl_AbilityOrAttack[this.index][0]; }
@@ -74,11 +82,17 @@ methodmap OshimunoTree < CClotBody
 		public get()							{ return fl_AbilityOrAttack[this.index][2]; }
 		public set(float TempValueForProperty) 	{ fl_AbilityOrAttack[this.index][2] = TempValueForProperty; }
 	}
-	
+	property float m_flOrbCooldown
+	{
+		public get()							{ return fl_AbilityOrAttack[this.index][3]; }
+		public set(float TempValueForProperty) 	{ fl_AbilityOrAttack[this.index][3] = TempValueForProperty; }
+	}
+
 	public OshimunoTree(float vecPos[3], float vecAng[3], int ally, const char[] data)
 	{
 		OshimunoTree npc = view_as<OshimunoTree>(CClotBody(vecPos, vecAng, "models/props_japan/sakura_tree01.mdl", "1.5", "1000", ally));
 		SetEntityRenderColor(npc.index, 245, 180, 255);
+		float gameTime = GetGameTime(npc.index);
 		
 		i_NpcWeight[npc.index] = 999; //cant move trees
 		Is_a_Medic[npc.index] = true; 
@@ -102,7 +116,14 @@ methodmap OshimunoTree < CClotBody
 		npc.m_bDissapearOnDeath = true;
 		npc.m_flNextConeAttack = 0.0;
 		npc.m_flEnrageDelay = 0.0;
+		npc.m_iEliteEnemy = 0;
 
+		if(StrContains(data, "elite") != -1)
+		{
+			npc.m_iEliteEnemy = 1;
+			npc.m_flOrbCooldown = gameTime + INITIAL_ORB_SPAWN_COOLDOWN;
+			strcopy(c_NpcName[npc.index], sizeof(c_NpcName[]), "Spirit Cherry Blossom");
+		}
 		int Decision = TeleportDiversioToRandLocation(npc.index, true, 2000.0, 1000.0, .NeedLOSPlayer = true);
 		switch(Decision)
 		{
@@ -180,6 +201,23 @@ static void ClotThink(int iNPC)
 	}
 	if(!npc.Anger) //if trees are the last thing alive get enraged and start chasing after a delay
 	{
+		if(npc.m_flOrbCooldown < gameTime && npc.m_iEliteEnemy)// spawn orbs every 20s while not enraged
+		{
+			float pos[3]; GetEntPropVector(npc.index, Prop_Data, "m_vecAbsOrigin", pos);
+			float ang[3]; GetEntPropVector(npc.index, Prop_Data, "m_angRotation", ang);
+			int entity = NPC_CreateByName("npc_oshimuno_spirit_orb", -1, pos, ang, GetTeam(npc.index));
+			int health = ReturnEntityMaxHealth(npc.index) / 5;
+			if(entity > MaxClients)
+			{
+				
+				if(GetTeam(npc.index) != TFTeam_Red)
+					NpcAddedToZombiesLeftCurrently(entity, true);
+
+				SetEntProp(entity, Prop_Data, "m_iHealth", health);
+				SetEntProp(entity, Prop_Data, "m_iMaxHealth", health);
+			}
+			npc.m_flOrbCooldown = gameTime + ORB_SPAWN_COOLDOWN;
+		}
 		if(npc.m_flRecheckIfAlliesDead < gameTime &&! npc.m_flEnrageDelay)
 		{
 			if(!IsValidAlly(npc.index, GetClosestAlly(npc.index)))

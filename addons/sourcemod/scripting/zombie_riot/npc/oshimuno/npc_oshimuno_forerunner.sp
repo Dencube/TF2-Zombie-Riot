@@ -73,13 +73,18 @@ void OshimunoForerunnerOnMapStart()
 	NPC_Add(data);
 }
 
-static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team)
+static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team, const char[] data)
 {
-	return OshimunoForerunner(vecPos, vecAng, team);
+	return OshimunoForerunner(vecPos, vecAng, team, data);
 }
 
 methodmap OshimunoForerunner < CClotBody
 {
+	property int m_iEliteEnemy
+	{
+		public get()							{ return i_State[this.index]; }
+		public set(int TempValueForProperty) 	{ i_State[this.index] = TempValueForProperty; }
+	}
 	property float m_flChargeDuration
 	{
 		public get()							{ return fl_AbilityOrAttack[this.index][0]; }
@@ -114,7 +119,7 @@ methodmap OshimunoForerunner < CClotBody
 		EmitSoundToAll(g_ChargeSounds[GetRandomInt(0, sizeof(g_ChargeSounds) - 1)], this.index, SNDCHAN_VOICE, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME);
 	}
 	
-	public OshimunoForerunner(float vecPos[3], float vecAng[3], int ally)
+	public OshimunoForerunner(float vecPos[3], float vecAng[3], int ally, const char[] data)
 	{
 		OshimunoForerunner npc = view_as<OshimunoForerunner>(CClotBody(vecPos, vecAng, "models/player/demo.mdl", "1.0", "1000", ally));
 
@@ -143,6 +148,15 @@ methodmap OshimunoForerunner < CClotBody
 
 		npc.m_iWearable3 = npc.EquipItem("head", "models/workshop/player/items/demo/dec24_commanding_style1/dec24_commanding_style1.mdl");
 		SetEntProp(npc.m_iWearable3, Prop_Send, "m_nSkin", 1);
+
+		npc.m_iEliteEnemy = 0;
+		if(StrContains(data, "elite") != -1)
+		{
+			npc.m_iEliteEnemy = 1;
+			npc.m_iWearable4 = npc.EquipItem("head", "models/workshop/player/items/all_class/hwn2024_spider_sights/hwn2024_spider_sights_scout.mdl");
+			SetEntProp(npc.m_iWearable4, Prop_Send, "m_nSkin", 1);
+			strcopy(c_NpcName[npc.index], sizeof(c_NpcName[]), "Elite Tarakeno Forerunner");
+		}
 
 		SetEntProp(npc.index, Prop_Send, "m_nSkin", 1);
 		SetVariantInt(4);
@@ -207,9 +221,13 @@ static void ClotThink(int iNPC)
 
 	if(npc.m_flChargeDuration < gameTime && npc.m_iState == 1)
 	{	
-		
 		npc.m_flSpeed = 270.0;
 		npc.m_iState = 0;
+		if(npc.m_iEliteEnemy)
+		{
+			npc.m_iOverlordComboAttack++;
+		}
+
 		if(IsValidEntity(npc.m_iWearable6))
 			RemoveEntity(npc.m_iWearable6);
 
@@ -334,4 +352,7 @@ static void ClotDeath(int entity)
 	
 	if(IsValidEntity(npc.m_iWearable5))
 		RemoveEntity(npc.m_iWearable5);
+	
+	if(IsValidEntity(npc.m_iWearable6))
+		RemoveEntity(npc.m_iWearable6);
 }

@@ -59,14 +59,18 @@ void OshimunoSmokebombOnMapStart()
 	NPC_Add(data);
 }
 
-static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team)
+static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team, const char[] data)
 {
-	return OshimunoSmokebomb(vecPos, vecAng, team);
+	return OshimunoSmokebomb(vecPos, vecAng, team, data);
 }
 
 methodmap OshimunoSmokebomb < CClotBody
 {
-
+	property int m_iEliteEnemy
+	{
+		public get()							{ return i_State[this.index]; }
+		public set(int TempValueForProperty) 	{ i_State[this.index] = TempValueForProperty; }
+	}
 	public void PlayIdleSound()
 	{
 		if(this.m_flNextIdleSound > GetGameTime(this.index))
@@ -92,7 +96,7 @@ methodmap OshimunoSmokebomb < CClotBody
 		EmitSoundToAll(g_MeleeHitSounds[GetRandomInt(0, sizeof(g_MeleeHitSounds) - 1)], this.index, SNDCHAN_AUTO, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME, _);	
 	}
 	
-	public OshimunoSmokebomb(float vecPos[3], float vecAng[3], int ally)
+	public OshimunoSmokebomb(float vecPos[3], float vecAng[3], int ally, const char[] data)
 	{
 		OshimunoSmokebomb npc = view_as<OshimunoSmokebomb>(CClotBody(vecPos, vecAng, "models/player/scout.mdl", "1.0", "1000", ally));
 		
@@ -120,6 +124,15 @@ methodmap OshimunoSmokebomb < CClotBody
 
 		npc.m_iWearable4 = npc.EquipItem("head", "models/workshop/player/items/all_class/hwn2015_dino_hoodie/hwn2015_dino_hoodie_scout.mdl");
 		SetEntProp(npc.m_iWearable4, Prop_Send, "m_nSkin", 1);
+
+		npc.m_iEliteEnemy = 0;
+		if(StrContains(data, "elite") != -1)
+		{
+			npc.m_iEliteEnemy = 1;
+			npc.m_iWearable5 = npc.EquipItem("head", "models/workshop/player/items/all_class/hwn2024_spider_sights/hwn2024_spider_sights_scout.mdl");
+			SetEntProp(npc.m_iWearable5, Prop_Send, "m_nSkin", 1);
+			strcopy(c_NpcName[npc.index], sizeof(c_NpcName[]), "Elite Tarakeno Smokebomb");
+		}
 
 		SetEntProp(npc.index, Prop_Send, "m_nSkin", 1);
 		SetVariantInt(3);

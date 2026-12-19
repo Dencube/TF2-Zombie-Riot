@@ -72,13 +72,18 @@ void OshimunoGruntOnMapStart()
 	NPC_Add(data);
 }
 
-static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team)
+static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team, const char[] data)
 {
-	return OshimunoGrunt(vecPos, vecAng, team);
+	return OshimunoGrunt(vecPos, vecAng, team, data);
 }
 
 methodmap OshimunoGrunt < CClotBody
 {
+	property int m_iEliteEnemy
+	{
+		public get()							{ return i_State[this.index]; }
+		public set(int TempValueForProperty) 	{ i_State[this.index] = TempValueForProperty; }
+	}
 	public void PlayIdleSound()
 	{
 		if(this.m_flNextIdleSound > GetGameTime(this.index))
@@ -103,8 +108,7 @@ methodmap OshimunoGrunt < CClotBody
 	{
 		EmitSoundToAll(g_MeleeHitSounds[GetRandomInt(0, sizeof(g_MeleeHitSounds) - 1)], this.index, SNDCHAN_AUTO, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME, _);	
 	}
-	
-	public OshimunoGrunt(float vecPos[3], float vecAng[3], int ally)
+	public OshimunoGrunt(float vecPos[3], float vecAng[3], int ally, const char[] data)
 	{
 		OshimunoGrunt npc = view_as<OshimunoGrunt>(CClotBody(vecPos, vecAng, "models/player/scout.mdl", "1.0", "1000", ally));
 		
@@ -133,6 +137,15 @@ methodmap OshimunoGrunt < CClotBody
 
 		npc.m_iWearable4 = npc.EquipItem("head", "models/workshop/player/items/all_class/hwn2022_onimann/hwn2022_onimann_scout.mdl");
 		SetEntProp(npc.m_iWearable4, Prop_Send, "m_nSkin", 1);
+
+		npc.m_iEliteEnemy = 0;
+		if(StrContains(data, "elite") != -1)
+		{
+			npc.m_iEliteEnemy = 1;
+			npc.m_iWearable5 = npc.EquipItem("head", "models/workshop/player/items/all_class/hwn2024_spider_sights/hwn2024_spider_sights_scout.mdl");
+			SetEntProp(npc.m_iWearable5, Prop_Send, "m_nSkin", 1);
+			strcopy(c_NpcName[npc.index], sizeof(c_NpcName[]), "Elite Tarakeno Grunt");
+		}
 
 		SetEntProp(npc.index, Prop_Send, "m_nSkin", 1);
 		SetVariantInt(3);
@@ -202,10 +215,18 @@ static void ClotThink(int iNPC)
 		npc.StartPathing();
 		npc.m_bisWalking = true;
 		npc.SetActivity("ACT_MP_RUN_MELEE");
-		float healing = float(ReturnEntityMaxHealth(npc.index));
-		HealEntityGlobal(npc.index, npc.index, healing, 1.0, 0.0, HEAL_SELFHEAL);
+		if(npc.m_iEliteEnemy)
+		{
+			float healing = float(ReturnEntityMaxHealth(npc.index)) * 1.5;
+			HealEntityGlobal(npc.index, npc.index, healing, 1.5, 0.0, HEAL_SELFHEAL);
+		}
+		else
+		{
+			float healing = float(ReturnEntityMaxHealth(npc.index));
+			HealEntityGlobal(npc.index, npc.index, healing, 1.0, 0.0, HEAL_SELFHEAL);
+		}
 		fl_TotalArmor[npc.index] = 1.0;
-		npc.m_flDoingAnimation = gameTime + FAR_FUTURE; //so this doesnt trigger again
+		npc.m_flDoingAnimation = gameTime + FAR_FUTURE;
 	}
 	npc.PlayIdleSound();
 }
@@ -225,8 +246,15 @@ void OshimunoGruntSelfDefense(OshimunoGrunt npc, float distance, float vecTarget
 				int target = TR_GetEntityIndex(swingTrace);
 				if(target > 0)
 				{
-					float damage = 27.0;
-					
+					float damage;
+					if(npc.m_iEliteEnemy)
+					{
+						damage = 66.0;
+					}
+					else
+					{
+						damage = 27.0;
+					}
 					npc.PlayMeleeHitSound();
 					SDKHooks_TakeDamage(target, npc.index, npc.index, damage, DMG_CLUB);
 				}
@@ -258,7 +286,7 @@ static Action OshimunoGruntOnTakeDamage(int victim, int &attacker, int &inflicto
 	if((ReturnEntityMaxHealth(npc.index)/2) >= GetEntProp(npc.index, Prop_Data, "m_iHealth") && !npc.Anger) //enrage below 50% hp
 	{
 		npc.Anger = true;
-		fl_TotalArmor[npc.index] = 0.66;
+		fl_TotalArmor[npc.index] = 0.5;
 		if(IsValidEntity(npc.m_iWearable1))
 			RemoveEntity(npc.m_iWearable1);
 		npc.m_iWearable1 = npc.EquipItem("head", "models/workshop/player/items/all_class/taunt_cheers/taunt_cheers_pyro.mdl");
@@ -266,6 +294,10 @@ static Action OshimunoGruntOnTakeDamage(int victim, int &attacker, int &inflicto
 
 		npc.StopPathing();
 		npc.m_bisWalking = false;
+		if(npc.m_iEliteEnemy)
+		{			
+			Custom_Knockback(attacker, npc.index, 680.0, true, true); // "jump" backwards
+		}
 		npc.AddActivityViaSequence("layer_taunt_cheers_scout");
 		npc.m_flNextMeleeAttack = gameTime + 1.75;
 		npc.m_flDoingAnimation = gameTime + 1.5;

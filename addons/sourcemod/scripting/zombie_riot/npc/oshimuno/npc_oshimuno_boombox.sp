@@ -52,7 +52,6 @@ methodmap OshimunoBoombox < CClotBody
 		npc.m_iStepNoiseType = STEPSOUND_NORMAL;
 		npc.m_iNpcStepVariation = STEPTYPE_NORMAL;
 		
-
 		func_NPCDeath[npc.index] = ClotDeath;
 		func_NPCOnTakeDamage[npc.index] = BoomboxOnTakeDamage;
 		func_NPCThink[npc.index] = ClotThink;

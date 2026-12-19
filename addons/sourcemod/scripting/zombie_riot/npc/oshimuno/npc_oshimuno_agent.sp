@@ -46,18 +46,23 @@ void OshimunoAgentOnMapStart()
 	strcopy(data.Icon, sizeof(data.Icon), "engineer");
 	data.IconCustom = true;
 	data.Flags = 0;
-	data.Category = Type_Dancer;
+	data.Category = Type_Oshimuno;
 	data.Func = ClotSummon;
 	NPC_Add(data);
 }
 
-static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team)
+static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team, const char[] data)
 {
-	return OshimunoAgent(vecPos, vecAng, team);
+	return OshimunoAgent(vecPos, vecAng, team, data);
 }
 
 methodmap OshimunoAgent < CClotBody
 {
+	property int m_iEliteEnemy
+	{
+		public get()							{ return i_State[this.index]; }
+		public set(int TempValueForProperty) 	{ i_State[this.index] = TempValueForProperty; }
+	}
 	public void PlayIdleSound()
 	{
 		if(this.m_flNextIdleSound > GetGameTime(this.index))
@@ -79,7 +84,7 @@ methodmap OshimunoAgent < CClotBody
 		EmitSoundToAll(g_RangedAttackSounds[GetRandomInt(0, sizeof(g_RangedAttackSounds) - 1)], this.index, SNDCHAN_AUTO, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME);
 	}
 	
-	public OshimunoAgent(float vecPos[3], float vecAng[3], int ally)
+	public OshimunoAgent(float vecPos[3], float vecAng[3], int ally, const char[] data)
 	{
 		OshimunoAgent npc = view_as<OshimunoAgent>(CClotBody(vecPos, vecAng, "models/player/engineer.mdl", "1.0", "1000", ally));
 		
@@ -98,8 +103,7 @@ methodmap OshimunoAgent < CClotBody
 		
 		npc.m_flSpeed = 270.0;
 		npc.m_iState = 0; // 0 walking normally || 1 standing still to shoot
-
-		npc.m_iWearable1 = npc.EquipItem("head", "models/weapons/c_models/c_pistol/c_pistol.mdl");
+		npc.m_iOverlordComboAttack = 0;
 
 		npc.m_iWearable2 = npc.EquipItem("head", "models/workshop/player/items/engineer/sum24_desk_engineer_style1/sum24_desk_engineer_style1.mdl");
 		SetEntProp(npc.m_iWearable2, Prop_Send, "m_nSkin", 1);
@@ -109,6 +113,21 @@ methodmap OshimunoAgent < CClotBody
 
 		npc.m_iWearable4 = npc.EquipItem("head", "models/workshop/player/items/all_class/hwn2022_onimann/hwn2022_onimann_engineer.mdl");
 		SetEntProp(npc.m_iWearable4, Prop_Send, "m_nSkin", 1);
+
+		npc.m_iEliteEnemy = 0;
+		if(StrContains(data, "elite") != -1)
+		{
+			npc.m_iEliteEnemy = 1;
+			npc.m_iWearable1 = npc.EquipItem("head", "models/workshop/weapons/c_models/c_invasion_pistol/c_invasion_pistol.mdl");
+			SetEntProp(npc.m_iWearable1, Prop_Send, "m_nSkin", 1);
+			npc.m_iWearable5 = npc.EquipItem("head", "models/workshop/player/items/all_class/hwn2024_spider_sights/hwn2024_spider_sights_engineer.mdl");
+			SetEntProp(npc.m_iWearable5, Prop_Send, "m_nSkin", 1);
+			strcopy(c_NpcName[npc.index], sizeof(c_NpcName[]), "Elite Tarakeno Agent");
+		}
+		else
+		{
+			npc.m_iWearable1 = npc.EquipItem("head", "models/weapons/c_models/c_pistol/c_pistol.mdl");
+		}
 
 		SetEntProp(npc.index, Prop_Send, "m_nSkin", 1);
 		SetVariantInt(1);
@@ -226,11 +245,19 @@ void OshimunoAgentSelfDefense(OshimunoAgent npc, float distance, float vecTarget
 						{
 							float damage = 12.0;
 
+							if(npc.m_iEliteEnemy)
+							{
+								if(npc.m_iOverlordComboAttack <= 19) //increment counter for atk speed
+								{
+									npc.m_iOverlordComboAttack++;
+								}
+							}
 							SDKHooks_TakeDamage(target, npc.index, npc.index, damage, DMG_BULLET, -1, _, vecHit);
 						}
 					}
 					delete swingTrace;
-					npc.m_flNextRangedAttack = gameTime + 0.25;
+					float AttackCooldown = 0.25 - float(npc.m_iOverlordComboAttack) * 0.01; //the longer he stands still the faster he shoots (capped at 20 stacks and 0.05 delay)
+					npc.m_flNextRangedAttack = gameTime + AttackCooldown;
 				}
 			}
 		}
@@ -240,6 +267,7 @@ void OshimunoAgentSelfDefense(OshimunoAgent npc, float distance, float vecTarget
 			{
 				npc.m_bisWalking = true;
 				npc.m_iState = 0;
+				npc.m_iOverlordComboAttack = 0;
 				npc.SetActivity("ACT_MP_RUN_SECONDARY");
 				npc.m_flSpeed = 270.0;
 				npc.StartPathing();
@@ -252,6 +280,7 @@ void OshimunoAgentSelfDefense(OshimunoAgent npc, float distance, float vecTarget
 		{
 			npc.m_bisWalking = true;
 			npc.m_iState = 0;
+			npc.m_iOverlordComboAttack = 0;
 			npc.SetActivity("ACT_MP_RUN_SECONDARY");
 			npc.m_flSpeed = 270.0;
 			npc.StartPathing();
@@ -276,6 +305,9 @@ static void ClotDeath(int entity)
 	
 	if(IsValidEntity(npc.m_iWearable4))
 		RemoveEntity(npc.m_iWearable4);
+
+	if(IsValidEntity(npc.m_iWearable5))
+		RemoveEntity(npc.m_iWearable5);
 	
 	if(IsValidEntity(npc.m_iWearable9))
 		RemoveEntity(npc.m_iWearable9);

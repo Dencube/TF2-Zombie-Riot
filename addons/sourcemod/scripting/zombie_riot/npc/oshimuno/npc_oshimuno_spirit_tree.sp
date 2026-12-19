@@ -29,8 +29,7 @@ static int g_TreeConeLaser = -1;
 #define STCONE_LOG_SINK 110.0
 #define STCONE_LOG_ALPHA 128
 
-#define INITIAL_ORB_SPAWN_COOLDOWN 10.0
-#define ORB_SPAWN_COOLDOWN 20.0
+
 
 void OshimunoSpiritTreeOnMapStart()
 {

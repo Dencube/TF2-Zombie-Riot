@@ -56,13 +56,18 @@ void OshimunoChefOnMapStart()
 	NPC_Add(data);
 }
 
-static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team)
+static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team, const char[] data)
 {
-	return OshimunoChef(vecPos, vecAng, team);
+	return OshimunoChef(vecPos, vecAng, team, data);
 }
 
 methodmap OshimunoChef < CClotBody
 {
+	property int m_iEliteEnemy
+	{
+		public get()							{ return i_State[this.index]; }
+		public set(int TempValueForProperty) 	{ i_State[this.index] = TempValueForProperty; }
+	}
 	public void PlayIdleSound()
 	{
 		if(this.m_flNextIdleSound > GetGameTime(this.index))
@@ -88,7 +93,7 @@ methodmap OshimunoChef < CClotBody
 		EmitSoundToAll(g_MeleeHitSounds[GetRandomInt(0, sizeof(g_MeleeHitSounds) - 1)], this.index, SNDCHAN_AUTO, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME, _);	
 	}
 	
-	public OshimunoChef(float vecPos[3], float vecAng[3], int ally)
+	public OshimunoChef(float vecPos[3], float vecAng[3], int ally, const char[] data)
 	{
 		OshimunoChef npc = view_as<OshimunoChef>(CClotBody(vecPos, vecAng, "models/player/pyro.mdl", "1.35", "3000", ally));
 		
@@ -116,6 +121,15 @@ methodmap OshimunoChef < CClotBody
 
 		npc.m_iWearable4 = npc.EquipItem("head", "models/workshop/player/items/pyro/hw2013_scorched_skirt/hw2013_scorched_skirt.mdl");
 		SetEntProp(npc.m_iWearable4, Prop_Send, "m_nSkin", 1);
+		
+		npc.m_iEliteEnemy = 0;
+		if(StrContains(data, "elite") != -1)
+		{
+			npc.m_iEliteEnemy = 1;
+			npc.m_iWearable5 = npc.EquipItem("head", "models/workshop/player/items/all_class/hwn2024_spider_sights/hwn2024_spider_sights_pyro.mdl");
+			SetEntProp(npc.m_iWearable5, Prop_Send, "m_nSkin", 1);
+			strcopy(c_NpcName[npc.index], sizeof(c_NpcName[]), "Elite Michelin Chef");
+		}
 
 		SetEntProp(npc.index, Prop_Send, "m_nSkin", 1);
 		SetVariantInt(2);
@@ -198,10 +212,18 @@ void OshimunoChefSelfDefense(OshimunoChef npc, float distance, float vecTarget[3
 				float maxhealth = float(SDKCall_GetMaxHealth(target));
 				float extradamage = ((maxhealth) - (health)) / 8; //deals extra damage equal to 12.5% of the targets missing hp
 				if(extradamage < 0.0) //prevent the npc from doing LESS damage if target has overheal
-					extradamage = 0.0; 
+					extradamage = 0.0;
+				float damage;
 				if(target > 0)
 				{
-					float damage = 60.0 + extradamage;
+					if(npc.m_iEliteEnemy)
+					{
+						damage = 80.0 + extradamage*1.2 + maxhealth*0.01;
+					}
+					else
+					{
+						damage = 60.0 + extradamage;
+					}
 					
 					npc.PlayMeleeHitSound();
 					SDKHooks_TakeDamage(target, npc.index, npc.index, damage, DMG_CLUB);

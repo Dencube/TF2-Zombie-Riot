@@ -228,7 +228,6 @@ int OshimunoRicochetSelfDefense(OshimunoRicochet npc, float distance, float vecT
 			CreateTimer(10.0, Timer_RemoveEntity, EntIndexToEntRef(particle), TIMER_FLAG_NO_MAPCHANGE);
 			
 			HitsLeft[projectile] = 5;
-			WandProjectile_ApplyFunctionToEntity(projectile, OshimunoRicochet_Particle_StartTouch);
 			float ang[3];
 			GetEntPropVector(projectile, Prop_Data, "m_angRotation", ang);
 			Initiate_HomingProjectile(projectile, npc.index, 180.0, 180.0, true, true, ang);
@@ -250,87 +249,6 @@ int OshimunoRicochetSelfDefense(OshimunoRicochet npc, float distance, float vecT
 		}
 	}
 	return 0;
-}
-
-public void OshimunoRicochet_Particle_StartTouch(int entity, int target) //TODO: this code is ass doesn't work properly || wo suggested making an array to prevent hitting the same target
-{
-	if(target > 0 && target < MAXENTITIES && !IsIn_HitDetectionCooldown(entity, target, RicochetEnemy))	//did we hit something???
-	{
-		int owner = GetEntPropEnt(entity, Prop_Send, "m_hOwnerEntity");
-		if(!IsValidEntity(owner))
-		{
-			owner = 0;
-		}		
-		
-		int inflictor = h_ArrowInflictorRef[entity];
-		if(inflictor != -1)
-			inflictor = EntRefToEntIndex(h_ArrowInflictorRef[entity]);
-
-		if(inflictor == -1)
-			inflictor = owner;
-			
-		float ProjectileLoc[3];
-		GetEntPropVector(entity, Prop_Data, "m_vecAbsOrigin", ProjectileLoc);
-
-		float damage = 100.0;
-		CPrintToChatAll("DEBUG: HIT");
-		SDKHooks_TakeDamage(target, owner, inflictor, damage, DMG_BULLET|DMG_PREVENT_PHYSICS_FORCE, -1);	//acts like a kinetic rocket
-		Set_HitDetectionCooldown(entity, target, FAR_FUTURE, RicochetEnemy);
-
-		if(HitsLeft[entity] > 0)
-		{
-			HitsLeft[entity]--;
-			//we can still hit new targets, cycle through the closest enemy!
-			int NewTarget = GetClosestTarget(entity,true, 1000.0,true,false,-1, _,true,_,_,true, _,
-			view_as<Function>(Ricochet_ValidTargetCheck));
-			if(!IsValidEntity(NewTarget))
-			{
-				CPrintToChatAll("DEBUG: ERROR NO TARGET");
-				int particle = EntRefToEntIndex(i_WandParticle[entity]);
-				if(IsValidEntity(particle))
-				{
-					RemoveEntity(particle);
-				}
-				RemoveEntity(entity);
-			}
-			else
-			{
-				CPrintToChatAll("DEBUG: FOUND NEW TARGET");
-				float ang[3];
-				Initiate_HomingProjectile(entity, owner, 180.0, 180.0, true, true, ang, NewTarget);
-				TriggerTimerHoming(entity);
-			}
-		}
-		else
-		{
-			int particle = EntRefToEntIndex(i_WandParticle[entity]);
-			if(IsValidEntity(particle))
-			{
-				RemoveEntity(particle);
-			}
-			RemoveEntity(entity);
-		}
-	}
-	else
-	{
-		int particle = EntRefToEntIndex(i_WandParticle[entity]);
-		//we uhh, missed?
-		if(IsValidEntity(particle))
-		{
-			RemoveEntity(particle);
-		}
-		RemoveEntity(entity);
-	}
-}
-
-bool Ricochet_ValidTargetCheck(int projectile, int target)
-{
-	if(IsIn_HitDetectionCooldown(projectile, target, RicochetEnemy))
-	{
-		return false;
-		//we have already hit this target, skip.
-	}
-	return true;
 }
 
 static void ClotDeath(int entity) 
