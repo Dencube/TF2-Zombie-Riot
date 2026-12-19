@@ -515,7 +515,7 @@
 	{
 		"en"	"Patience is key. Plan ahead for the future.\n{green}''Hunter'' weapons gain +20％ damage every second, up to +500％ {yellow}(resets upon dealing damage, but doesnt activate till fully charged)"
 		"it"	"La pazienza è fondamentale.{green}Le armi da ''cacciatore'' guadagnano +20％ danni ogni secondo, fino a +500％ {yellow} (si ripristina quando si infliggono danni, ma non si attiva fino a quando non è completamente carica)"
-		"ko"	"인내심이 미래다. 미래를 위해 생각해라.\n{green}''헌터'' 계열 무기가 매 초마다 피해량이 +20％ 증가(최대 +500％, {yellow}피해를 입히면 초기화, 완전히 충전될 때까지는 발동되지 않음)"
+		"ko"	"인내심이 미래다. 미래를 위해 생각해라.\n{green}''헌터'' 계열 무기가 매 초마다 피해량이 +20％ 증가(최대 +500％, {yellow}피해를 입히면 초기화, 완전히 충전될 때까지는 발동 X)"
 	}
 	"Hand of Buckler"
 	{
@@ -2720,12 +2720,6 @@
 		"ko"	"수정을 공허석으로 변환하는 구조물입니다."
 	}
 
-	"Omega and Vhxis Title"
-	{
-		"en"	"You spot two people in the distance that appear to be eerily familiar to you, they seem to be fighting off a massive horde of W.F soldiers.\nThey don't seem to be having trouble, but maybe we could help them regardless?"
-		"it"	"Scorgete in lontananza due persone che vi sembrano stranamente familiari, che sembrano combattere contro un'enorme orda di soldati W.F. Non sembrano avere problemi, ma forse potremmo aiutarli comunque?"
-		"ko"	"저 멀리에서 대량의 W.F. 병사들과 싸우고 있는... 당신의 눈에 낯익은 두 인물이 보인다.\n딱히 힘들어하는 것처럼 보이진 않지만, 그래도 도와주면 좋지 않을까?"
-	}
 	"Omega's Assistance"
 	{
 		"en"	"Omega's Assistance"
