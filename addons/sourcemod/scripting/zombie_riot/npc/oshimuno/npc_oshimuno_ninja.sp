@@ -43,10 +43,10 @@ static const char g_RangedAttackSounds[][] =
 };
 
 #define JUMP_COOLDOWN 12.0
-#define INITIAL_JUMP_COOLDOWN 7.5
-#define THROW_STATE_DURATION 2.0
-#define INITIAL_THROW 0.5
-#define KUNAI_THROW_COOLDOWN 0.3
+#define INITIAL_JUMP_COOLDOWN 8.0
+#define THROW_STATE_DURATION 1.8
+#define INITIAL_THROW 0.4
+#define KUNAI_THROW_COOLDOWN 0.25
 
 void OshimunoNinjaOnMapStart()
 {
@@ -66,17 +66,27 @@ void OshimunoNinjaOnMapStart()
 	NPC_Add(data);
 }
 
-static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team)
+static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team, const char[] data)
 {
-	return Ninja(vecPos, vecAng, team);
+	return OshimunoNinja(vecPos, vecAng, team, data);
 }
 
-methodmap Ninja < CClotBody
+methodmap OshimunoNinja < CClotBody
 {
-	property float m_flJumpKunaiThrow
+	property int m_iEliteEnemy
+	{
+		public get()							{ return i_State[this.index]; }
+		public set(int TempValueForProperty) 	{ i_State[this.index] = TempValueForProperty; }
+	}
+	property float m_flKunaiThrowCD
 	{
 		public get()							{ return fl_AbilityOrAttack[this.index][0]; }
 		public set(float TempValueForProperty) 	{ fl_AbilityOrAttack[this.index][0] = TempValueForProperty; }
+	}
+	property float m_flThrowState
+	{
+		public get()							{ return fl_AbilityOrAttack[this.index][1]; }
+		public set(float TempValueForProperty) 	{ fl_AbilityOrAttack[this.index][1] = TempValueForProperty; }
 	}
 	public void PlayIdleSound()
 	{
@@ -107,9 +117,9 @@ methodmap Ninja < CClotBody
 		EmitSoundToAll(g_RangedAttackSounds[GetRandomInt(0, sizeof(g_RangedAttackSounds) - 1)], this.index, SNDCHAN_AUTO, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME);
 	}
 	
-	public Ninja(float vecPos[3], float vecAng[3], int ally)
+	public OshimunoNinja(float vecPos[3], float vecAng[3], int ally, const char[] data)
 	{
-		Ninja npc = view_as<Ninja>(CClotBody(vecPos, vecAng, "models/player/spy.mdl", "1.0", "1000", ally));
+		OshimunoNinja npc = view_as<OshimunoNinja>(CClotBody(vecPos, vecAng, "models/player/spy.mdl", "1.0", "1000", ally));
 		float gameTime = GetGameTime(npc.index);
 		
 		i_NpcWeight[npc.index] = 1;
@@ -120,14 +130,16 @@ methodmap Ninja < CClotBody
 		npc.m_iStepNoiseType = STEPSOUND_NORMAL;
 		npc.m_iNpcStepVariation = STEPTYPE_NORMAL;
 		
-
 		func_NPCDeath[npc.index] = ClotDeath;
 		func_NPCOnTakeDamage[npc.index] = Generic_OnTakeDamage;
 		func_NPCThink[npc.index] = ClotThink;
 		
 		npc.m_flSpeed = 350.0;
-		npc.m_flJumpKunaiThrow = gameTime + INITIAL_JUMP_COOLDOWN;
-
+		npc.m_iOverlordComboAttack = 0;
+		npc.m_flKunaiThrowCD = 0.0;
+		npc.m_flThrowState = 0.0;
+		npc.m_flJumpCooldown = gameTime + INITIAL_JUMP_COOLDOWN;
+		
 		npc.m_iWearable1 = npc.EquipItem("head", "models/workshop_partner/weapons/c_models/c_shogun_kunai/c_shogun_kunai.mdl");
 
 		npc.m_iWearable2 = npc.EquipItem("head", "models/workshop/player/items/spy/hwn2024_nightfall_veil/hwn2024_nightfall_veil.mdl");
@@ -138,6 +150,15 @@ methodmap Ninja < CClotBody
 
 		npc.m_iWearable4 = npc.EquipItem("head", "models/workshop/player/items/all_class/hwn2022_onimann/hwn2022_onimann_spy.mdl");
 		SetEntProp(npc.m_iWearable4, Prop_Send, "m_nSkin", 1);
+
+		npc.m_iEliteEnemy = 0;
+		if(StrContains(data, "elite") != -1)
+		{
+			npc.m_iEliteEnemy = 1;
+			npc.m_iWearable5 = npc.EquipItem("head", "models/workshop/player/items/all_class/hwn2024_spider_sights/hwn2024_spider_sights_spy.mdl");
+			SetEntProp(npc.m_iWearable5, Prop_Send, "m_nSkin", 1);
+			strcopy(c_NpcName[npc.index], sizeof(c_NpcName[]), "Elite Tarakeno Ninja");
+		}
 
 		SetEntProp(npc.index, Prop_Send, "m_nSkin", 1);
 		SetVariantInt(2);
@@ -150,7 +171,7 @@ methodmap Ninja < CClotBody
 
 static void ClotThink(int iNPC)
 {
-	Ninja npc = view_as<Ninja>(iNPC);
+	OshimunoNinja npc = view_as<OshimunoNinja>(iNPC);
 
 	float gameTime = GetGameTime(npc.index);
 	if(npc.m_flNextDelayTime > gameTime)
@@ -203,7 +224,7 @@ static void ClotThink(int iNPC)
 	npc.PlayIdleSound();
 }
 
-void OshimunoNinjaSelfDefense(Ninja npc, float distance, float vecTarget[3], float gameTime)
+void OshimunoNinjaSelfDefense(OshimunoNinja npc, float distance, float vecTarget[3], float gameTime)
 {
 	if(npc.m_flAttackHappens)
 	{
@@ -218,7 +239,7 @@ void OshimunoNinjaSelfDefense(Ninja npc, float distance, float vecTarget[3], flo
 				int target = TR_GetEntityIndex(swingTrace);
 				if(target > 0)
 				{
-					float damage = 60.0;
+					float damage = 75.0;
 					
 					npc.PlayMeleeHitSound();
 					SDKHooks_TakeDamage(target, npc.index, npc.index, damage, DMG_CLUB);
@@ -239,35 +260,69 @@ void OshimunoNinjaSelfDefense(Ninja npc, float distance, float vecTarget[3], flo
 			npc.PlayMeleeSound();
 			
 			npc.m_flAttackHappens = gameTime + 0.25;
-			npc.m_flNextMeleeAttack = gameTime + 0.8;
+			npc.m_flNextMeleeAttack = gameTime + 0.9;
 		}
 	}
-	else if(distance > (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED) * 1.5 && distance < (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED) * 7 && npc.m_flJumpCooldown < gameTime)
+
+	if(npc.m_flJumpCooldown < gameTime)
 	{
-		vecTarget[2] += 275.0;
-		PluginBot_Jump(npc.index, vecTarget);
-		npc.m_flNextMeleeAttack = gameTime + THROW_STATE_DURATION; //prevent cheese melees
-		npc.m_flJumpKunaiThrow = gameTime + THROW_STATE_DURATION;
-		npc.m_flNextRangedAttack = gameTime + INITIAL_THROW;
-		npc.m_flJumpCooldown = gameTime + JUMP_COOLDOWN;
+		if(distance > (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED) * 1.5 && distance < (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED) * 7)
+		{
+			vecTarget[2] += 300.0;
+			PluginBot_Jump(npc.index, vecTarget);
+			npc.m_flNextMeleeAttack = gameTime + THROW_STATE_DURATION; //prevent cheese melees
+			npc.m_flKunaiThrowCD = gameTime + INITIAL_THROW;
+			npc.m_flThrowState = gameTime + THROW_STATE_DURATION;
+			npc.m_flJumpCooldown = gameTime + JUMP_COOLDOWN;
+			if(npc.m_iEliteEnemy)
+			{
+				npc.m_iOverlordComboAttack = 2;
+			}
+		}
 	}
-	if(npc.m_flJumpKunaiThrow > gameTime && npc.m_flNextRangedAttack < gameTime && distance < (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED) * 11) // distance check to prevent throwing cross map
+
+	if(npc.m_flThrowState)
 	{
-		float EnemyPos[3]; // throw a kunai at the enemy during the jump
-		WorldSpaceCenter(npc.m_iTarget, EnemyPos);
-		npc.FaceTowards(EnemyPos, 15000.0);
-		int projectile = npc.FireArrow(EnemyPos, 45.0, 1000.0, "models/workshop_partner/weapons/c_models/c_shogun_kunai/c_shogun_kunai.mdl", 1.5); //TODO: kunai model is facing upwards during the throw
-		int trail = Trail_Attach(projectile, ARROW_TRAIL, 80, 0.16, 15.0, 6.0, 1);
-		i_WandParticle[projectile] = EntIndexToEntRef(trail);
-		CreateTimer(3.5, Timer_RemoveEntity, EntIndexToEntRef(trail), TIMER_FLAG_NO_MAPCHANGE);
-		SetParent(projectile, trail);
-		npc.m_flNextRangedAttack = gameTime + KUNAI_THROW_COOLDOWN;
-		npc.PlayRangedSound();
+		if(npc.m_flThrowState < gameTime) // done throwing..... unless
+		{
+			if(npc.m_iOverlordComboAttack != 0)
+			{
+				npc.m_iOverlordComboAttack--;
+				vecTarget[2] += 250.0;
+				PluginBot_Jump(npc.index, vecTarget);
+				npc.m_flNextMeleeAttack = gameTime + THROW_STATE_DURATION;
+				npc.m_flKunaiThrowCD = gameTime + INITIAL_THROW;
+				npc.m_flThrowState = gameTime + THROW_STATE_DURATION;
+				npc.m_flJumpCooldown = gameTime + JUMP_COOLDOWN;
+			}
+			else
+			{
+				npc.m_flKunaiThrowCD = 0.0;
+				npc.m_flThrowState = 0.0;
+			}
+		}
+		if(npc.m_flThrowState > gameTime) //throwing
+		{
+			if(npc.m_flKunaiThrowCD < gameTime)
+			{
+				float EnemyPos[3]; // throw a kunai at the enemy during the jump
+				WorldSpaceCenter(npc.m_iTarget, EnemyPos);
+				npc.FaceTowards(EnemyPos, 15000.0);
+				int projectile = npc.FireArrow(EnemyPos, 45.0, 1000.0, "models/workshop_partner/weapons/c_models/c_shogun_kunai/c_shogun_kunai.mdl", 1.5);
+				int trail = Trail_Attach(projectile, ARROW_TRAIL, 80, 0.16, 15.0, 6.0, 1);
+				i_WandParticle[projectile] = EntIndexToEntRef(trail);
+				CreateTimer(3.5, Timer_RemoveEntity, EntIndexToEntRef(trail), TIMER_FLAG_NO_MAPCHANGE);
+				SetParent(projectile, trail);
+
+				npc.m_flKunaiThrowCD = gameTime + KUNAI_THROW_COOLDOWN;
+				npc.PlayRangedSound();
+			}
+		}
 	}
 }
 static void ClotDeath(int entity)
 {
-	Ninja npc = view_as<Ninja>(entity);
+	OshimunoNinja npc = view_as<OshimunoNinja>(entity);
 
 	if(!npc.m_bGib)
 		npc.PlayDeathSound();

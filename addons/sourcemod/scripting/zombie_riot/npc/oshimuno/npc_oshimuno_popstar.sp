@@ -128,7 +128,7 @@ methodmap OshimunoPopstar < CClotBody
 	public OshimunoPopstar(float vecPos[3], float vecAng[3], int ally, const char[] data)
 	{
 		OshimunoPopstar npc = view_as<OshimunoPopstar>(CClotBody(vecPos, vecAng, "models/player/medic.mdl", "1.35", "5000", ally));
-		float gameTime = GetGameTime(npc.index);
+		//float gameTime = GetGameTime(npc.index);
 
 		i_NpcWeight[npc.index] = 3;
 		npc.SetActivity("ACT_MP_RUN_MELEE_ALLCLASS");
@@ -156,8 +156,8 @@ methodmap OshimunoPopstar < CClotBody
 		SetEntProp(npc.m_iWearable3, Prop_Send, "m_nSkin", 1);
 
 		float flPos[3], flAng[3];
-
 		npc.GetAttachment("eyes", flPos, flAng);
+
 		npc.m_iWearable9 = ParticleEffectAt_Parent(flPos, "unusual_icrown_plasma_blue", npc.index, "eyes", {0.0,0.0,0.0}); // using wearable9 for unusuals
 
 		SetEntProp(npc.index, Prop_Send, "m_nSkin", 1);
@@ -196,6 +196,19 @@ static void ClotThink(int iNPC)
 		return;
 	
 	npc.m_flNextThinkTime = gameTime + 0.1;
+
+	if(npc.m_flTauntLoop < gameTime)
+	{
+		for(int entitycount; entitycount<MAXENTITIES; entitycount++) //Check for npcs
+		{
+			if(IsValidAlly(npc.index, entitycount) && entitycount != npc.index)
+			{
+				if(!HasSpecificBuff(entitycount, "Adoration") && !HasSpecificBuff(entitycount, "Adoration")) 
+					ApplyStatusEffect(npc.index, entitycount, "Adoration", 10.0);
+			}
+		}
+		npc.m_flTauntLoop = gameTime + 1.0;
+	}
 
 	if(OshimunoPopstarDancing(npc))
 		return;
@@ -280,22 +293,17 @@ static Action PopstarOnTakeDamage(int victim, int &attacker, int &inflictor, flo
 	if(attacker <= 0)
 		return Plugin_Continue;
 
-	if((i_HexCustomDamageTypes[victim] & ZR_DAMAGE_DO_NOT_APPLY_BURN_OR_BLEED))
-	{
-		damage *= 0.33;
-		return Plugin_Changed;
-	}
 	if(npc.g_TimesSummoned < 60)
 	{
 		int nextLoss = ReturnEntityMaxHealth(npc.index) * (70 - npc.g_TimesSummoned) / 100;
 		if(GetEntProp(npc.index, Prop_Data, "m_iHealth") < nextLoss)
 		{
 			npc.g_TimesSummoned = npc.g_TimesSummoned + 30;
-			npc.m_flDanceDuration = gameTime + 6.0;
-			npc.m_flTauntLoop = gameTime + 3.0;
+			npc.m_flDanceDuration = gameTime + 12.1;
+			npc.m_flTauntLoop = gameTime;
 			npc.m_bisWalking = false;
 			npc.AddActivityViaSequence("taunt_surgeons_squeezebox");
-			npc.SetPlaybackRate(0.7);
+			npc.SetPlaybackRate(0.9);
 			npc.SetCycle(0.01);
 			npc.StopPathing();
 			if(!npc.Anger)
@@ -308,14 +316,12 @@ static Action PopstarOnTakeDamage(int victim, int &attacker, int &inflictor, flo
 	}
 	return Plugin_Changed;
 }
+
 bool OshimunoPopstarDancing(OshimunoPopstar npc)
 {
 	float gameTime = GetGameTime(npc.index);
 
 	if(!npc.m_flDanceDuration)
-		return false;
-
-	if(!npc.m_flTauntLoop)
 		return false;
 	
 	if(npc.m_flDanceDuration < gameTime)
@@ -327,122 +333,42 @@ bool OshimunoPopstarDancing(OshimunoPopstar npc)
 		npc.Anger = false;
 		npc.m_bisWalking = true;
 		npc.StartPathing();
+		npc.SetActivity("ACT_MP_RUN_MELEE_ALLCLASS");
 		npc.m_flDanceDuration = 0.0;
 		npc.m_flTauntLoop = 0.0;
-		npc.AddActivityViaSequence("taunt_surgeons_squeezebox_outro");
-		npc.SetPlaybackRate(1.0);
-		npc.SetCycle(0.01);
 		return false;
 		
 	}
-	if(npc.m_flDanceDuration < gameTime + 5.0)
+	if(npc.m_flDanceDuration < gameTime + 9.0)
 	{
+		if(npc.m_flSpawnFrequency < gameTime)
+		{
+			float pos[3]; GetEntPropVector(npc.index, Prop_Data, "m_vecAbsOrigin", pos);
+			float ang[3]; GetEntPropVector(npc.index, Prop_Data, "m_angRotation", ang);
+			int dancer = NPC_CreateByName("npc_oshimuno_dancer", -1, pos, ang, GetTeam(npc.index), "popstar_spawn");
+			ApplyStatusEffect(npc.index, dancer, "Extreme Adoration", 18.0);
+			npc.m_flSpawnFrequency = gameTime + 1.25;
+		}
 		return true;
 	}
-
-	if(npc.m_flTauntLoop < gameTime) // loops the taunt if dancing
-	{
-		npc.m_bisWalking = false;
-		npc.AddActivityViaSequence("taunt_surgeons_squeezebox");
-		npc.SetPlaybackRate(0.7);
-		npc.SetCycle(0.01);
-
-		npc.AddActivityViaSequence("taunt_surgeons_squeezebox_outro");
-		npc.SetPlaybackRate(1.0);
-		npc.SetCycle(0.01);
-			
-		npc.m_flTauntLoop = gameTime + 3.0;
-		return true;
-	}
-}
-/*
-void OshimunoPopstarTeleportAllies(OshimunoPopstar npc)
-{
-	ArrayList npcList = new ArrayList();
-	float gameTime = GetGameTime(npc.index);
-	for(int i; i < i_MaxcountNpcTotal; i++)
-	{
-		int entity = EntRefToEntIndexFast(i_ObjectsNpcsTotal[i]);
-		if(entity != INVALID_ENT_REFERENCE && entity != npc.index && GetTeam(entity) == GetTeam(npc.index) && IsEntityAlive(entity) && !i_NpcIsABuilding[entity])
-		{
-			npcList.Push(entity);
-			if(npcList.Length >= POPSTAR_MAX_TELEPORT)
-			{
-				break;
-			}
-		}
-	}
-	for(int i = 0; i < npcList.Length; i++)
-	{
-		int npcTarget = npcList.Get(i);
-		static float hullcheckmins[3];
-		static float hullcheckmaxs[3];
-		hullcheckmins = view_as<float>( { -30.0, -30.0, 0.0 } );
-		hullcheckmaxs = view_as<float>( { 30.0, 30.0, 120.0 } );
-		float VecSelfNpc[3]; WorldSpaceCenter(npc.index, VecSelfNpc);
-		float PosRand[3]; PosRand = VecSelfNpc;
-		PosRand[0] += GetRandomFloat(-50.0, 50.0);
-		PosRand[1] -= GetRandomFloat(-50.0, 50.0);
-		bool Succeed = Npc_Teleport_Safe(npcTarget, PosRand, hullcheckmins, hullcheckmaxs, true);
-		if(!Succeed)
-		{
-			Npc_Teleport_Safe(npcTarget, VecSelfNpc, hullcheckmins, hullcheckmaxs, true);
-			ParticleEffectAt(VecSelfNpc, "teleported_blue", 0.5);
-		}
-		else
-		{
-			ParticleEffectAt(PosRand, "teleported_blue", 0.5);
-		}
-	}
-	delete npcList;
-}
-*/
-stock void OshimunoPopstarSpawnEnemy(int popstar, char[] plugin_name, int health = 0, int count, bool is_a_boss = false)
-{
-	Enemy enemy;
-	enemy.Index = NPC_GetByPlugin(plugin_name);
-	if(health != 0)
-	{
-		enemy.Health = health;
-	}
-	enemy.Is_Boss = view_as<int>(is_a_boss);
-	enemy.Is_Immune_To_Nuke = true;
-	enemy.ExtraMeleeRes = 1.0;
-	enemy.ExtraRangedRes = 1.0;
-	enemy.ExtraSpeed = 1.0;
-	enemy.ExtraDamage = 1.0;
-	enemy.ExtraSize = 1.0;
-	enemy.Team = GetTeam(popstar);
-
-	if(!Waves_InFreeplay())
-	{
-		for(int i; i<count; i++)
-		{
-			Waves_AddNextEnemy(enemy);
-		}
-	}
-	else
-	{
-		int postWaves = CurrentRound[Rounds_Default] - Waves_GetMaxRound();
-		Freeplay_AddEnemy(postWaves, enemy, count, true);
-		if(count > 0)
-		{
-			for(int a; a < count; a++)
-			{
-				Waves_AddNextEnemy(enemy);
-			}
-		}
-	}
-
-	Zombies_Currently_Still_Ongoing += count;
+	return true;
 }
 
-static void ClotDeath(int entity, ArrayList list)
+static void ClotDeath(int entity)
 {
 	OshimunoPopstar npc = view_as<OshimunoPopstar>(entity);
 
 	if(!npc.m_bGib)
 		npc.PlayDeathSound();
+
+	for(int entitycount; entitycount<MAXENTITIES; entitycount++) //Check for npcs
+	{
+		if(IsValidAlly(npc.index, entitycount))
+		{
+			RemoveSpecificBuff(entitycount, "Adoration");
+			ApplyStatusEffect(npc.index, entitycount, "Adoration", 10.0);
+		}
+	}
 	
 	if(IsValidEntity(npc.m_iWearable1))
 		RemoveEntity(npc.m_iWearable1);

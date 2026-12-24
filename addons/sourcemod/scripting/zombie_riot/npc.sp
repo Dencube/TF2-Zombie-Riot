@@ -1308,30 +1308,20 @@ void NPC_ConfigSetup()
 	OshimunoArsonistOnMapStart();
 	OshimunoDrunkardOnMapStart();
 	OshimunoChefOnMapStart();
-	OshimunoChefEliteOnMapStart();
 	OshimunoSpiritualistOnMapStart();
 	OshimunoGruntOnMapStart();
-	OshimunoGruntEliteOnMapStart();
 	OshimunoExecutorOnMapStart();
-	OshimunoExecutorEliteOnMapStart();
 	OshimunoMobsterOnMapStart();
-	OshimunoMobsterEliteOnMapStart();
 	OshimunoAgentOnMapStart();
-	OshimunoAgentEliteOnMapStart();
 	OshimunoAvengerOnMapStart();
-	OshimunoAvengerEliteOnMapStart();
 	OshimunoForerunnerOnMapStart();
-	OshimunoForerunnerEliteOnMapStart();
 	OshimunoSmokebombOnMapStart();
-	OshimunoSmokebombEliteOnMapStart();
 	OshimunoBartenderOnMapStart();
 	OshimunoNinjaOnMapStart();
-	OshimunoNinjaEliteOnMapStart();
 	OshimunoPowdermanOnMapStart();
 	OshimunoOccultistOnMapStart();
 	OshimunoTricksterOnMapStart();
 	OshimunoGamblerOnMapStart();
-	OshimunoWrestlerOnMapStart();
 	OshimunoFloggerOnMapStart();
 	OshimunoEssenceHarvesterOnMapStart();
 	OshimunoVesselOnMapStart();
@@ -2903,25 +2893,17 @@ Action NpcSpecificOnTakeDamage(int victim, int &attacker, int &inflictor, float 
 #include "npc/oshimuno/npc_oshimuno_tree.sp"
 #include "npc/oshimuno/npc_oshimuno_farmer.sp"
 #include "npc/oshimuno/npc_oshimuno_ninja.sp"
-#include "npc/oshimuno/npc_oshimuno_ninja_elite.sp"
 #include "npc/oshimuno/npc_oshimuno_dancer.sp"
 #include "npc/oshimuno/npc_oshimuno_arsonist.sp"
 #include "npc/oshimuno/npc_oshimuno_forerunner.sp"
-#include "npc/oshimuno/npc_oshimuno_forerunner_elite.sp"
 #include "npc/oshimuno/npc_oshimuno_chef.sp"
-#include "npc/oshimuno/npc_oshimuno_chef_elite.sp"
 #include "npc/oshimuno/npc_oshimuno_drunkard.sp"
 #include "npc/oshimuno/npc_oshimuno_spiritualist.sp"
 #include "npc/oshimuno/npc_oshimuno_grunt.sp"
-#include "npc/oshimuno/npc_oshimuno_grunt_elite.sp"
 #include "npc/oshimuno/npc_oshimuno_avenger.sp"
-#include "npc/oshimuno/npc_oshimuno_avenger_elite.sp"
 #include "npc/oshimuno/npc_oshimuno_mobster.sp"
-#include "npc/oshimuno/npc_oshimuno_mobster_elite.sp"
 #include "npc/oshimuno/npc_oshimuno_agent.sp"
-#include "npc/oshimuno/npc_oshimuno_agent_elite.sp"
 #include "npc/oshimuno/npc_oshimuno_smokebomb.sp"
-#include "npc/oshimuno/npc_oshimuno_smokebomb_elite.sp"
 #include "npc/oshimuno/npc_oshimuno_trash_man.sp"
 #include "npc/oshimuno/npc_oshimuno_powderman.sp"
 #include "npc/oshimuno/npc_oshimuno_occultist.sp"
@@ -2931,7 +2913,6 @@ Action NpcSpecificOnTakeDamage(int victim, int &attacker, int &inflictor, float 
 #include "npc/oshimuno/npc_oshimuno_kaiju_juvenile.sp"
 #include "npc/oshimuno/npc_oshimuno_trickster.sp"
 #include "npc/oshimuno/npc_oshimuno_gambler.sp"
-#include "npc/oshimuno/npc_oshimuno_wrestler.sp"
 #include "npc/oshimuno/npc_oshimuno_popstar.sp"
 #include "npc/oshimuno/npc_oshimuno_backup_dancer.sp"
 #include "npc/oshimuno/npc_oshimuno_essence_harvester.sp"
@@ -2949,4 +2930,3 @@ Action NpcSpecificOnTakeDamage(int victim, int &attacker, int &inflictor, float 
 #include "npc/oshimuno/npc_oshimuno_flogger.sp"
 #include "npc/oshimuno/npc_oshimuno_ricochet.sp"
 #include "npc/oshimuno/npc_oshimuno_executor.sp"
-#include "npc/oshimuno/npc_oshimuno_executor_elite.sp"

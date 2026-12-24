@@ -101,8 +101,6 @@ methodmap OshimunoMobster < CClotBody
 		
 		npc.m_flSpeed = 300.0;
 
-		npc.m_iWearable1 = npc.EquipItem("head", "models/weapons/c_models/c_rocketlauncher/c_rocketlauncher.mdl");
-
 		npc.m_iWearable2 = npc.EquipItem("head", "models/workshop/player/items/soldier/hw2013_shaolin_sash/hw2013_shaolin_sash.mdl");
 		SetEntProp(npc.m_iWearable2, Prop_Send, "m_nSkin", 1);
 
@@ -116,11 +114,16 @@ methodmap OshimunoMobster < CClotBody
 		if(StrContains(data, "elite") != -1)
 		{
 			npc.m_iEliteEnemy = 1;
+			npc.m_iWearable1 = npc.EquipItem("head", "models/weapons/c_models/c_rocketlauncher/c_rocketlauncher.mdl");
+			SetEntProp(npc.m_iWearable5, Prop_Send, "m_nSkin", 3);
 			npc.m_iWearable5 = npc.EquipItem("head", "models/workshop/player/items/all_class/hwn2024_spider_sights/hwn2024_spider_sights_soldier.mdl");
 			SetEntProp(npc.m_iWearable5, Prop_Send, "m_nSkin", 1);
 			strcopy(c_NpcName[npc.index], sizeof(c_NpcName[]), "Elite Tarakeno Mobster");
 		}
-
+		else
+		{
+			npc.m_iWearable1 = npc.EquipItem("head", "models/weapons/c_models/c_rocketlauncher/c_rocketlauncher.mdl");
+		}
 		SetEntProp(npc.index, Prop_Send, "m_nSkin", 1);
 		SetVariantInt(2);
 		AcceptEntityInput(npc.index, "SetBodyGroup");

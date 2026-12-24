@@ -273,11 +273,26 @@ static void ClotDeath(int entity)
 				GetEntPropVector(npc.index, Prop_Data, "m_vecAbsOrigin", pos1);
 				static float pos2[3];
 				GetEntPropVector(entitycount, Prop_Data, "m_vecAbsOrigin", pos2);
-				if(GetVectorDistance(pos1, pos2, true) < (500 * 500))
+				int range;
+				if(npc.m_iEliteEnemy)
 				{
-					if(!Can_I_See_Ally(npc.index, entitycount))
-						continue;
-					ApplyStatusEffect(npc.index, entitycount, "Smoke Screen", 10.0);
+					range = 625;
+					if(GetVectorDistance(pos1, pos2, true) < (range * range))
+					{
+						if(!Can_I_See_Ally(npc.index, entitycount))
+							continue;
+						ApplyStatusEffect(npc.index, entitycount, "Smoke Screen", 12.0);
+					}
+				}
+				else
+				{
+					range = 500;
+					if(GetVectorDistance(pos1, pos2, true) < (range * range))
+					{
+						if(!Can_I_See_Ally(npc.index, entitycount))
+							continue;
+						ApplyStatusEffect(npc.index, entitycount, "Smoke Screen", 8.0);
+					}
 				}
 			}
 		}

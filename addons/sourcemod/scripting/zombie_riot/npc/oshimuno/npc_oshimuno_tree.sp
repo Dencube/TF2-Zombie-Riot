@@ -124,6 +124,7 @@ methodmap OshimunoTree < CClotBody
 			npc.m_flOrbCooldown = gameTime + INITIAL_ORB_SPAWN_COOLDOWN;
 			strcopy(c_NpcName[npc.index], sizeof(c_NpcName[]), "Spirit Cherry Blossom");
 		}
+		
 		int Decision = TeleportDiversioToRandLocation(npc.index, true, 2000.0, 1000.0, .NeedLOSPlayer = true);
 		switch(Decision)
 		{

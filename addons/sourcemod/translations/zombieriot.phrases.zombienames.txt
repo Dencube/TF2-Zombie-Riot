@@ -8408,13 +8408,9 @@
 	{
 		"en"	"The low level enforcers of Tarakeno.\n-When low on health stops to take a drink and restore his health."
 	}
-	"Tarakeno Elite Grunt"
+	"Elite Tarakeno Grunt"
 	{
-		"en" 	"Tarakeno Elite Grunt"
-	}
-	"Tarakeno Elite Grunt Desc"
-	{
-		"en" 	"The slightly more experienced enforcers of Tarakeno.\n-When low on health jumps backwards to take a drink and restore his health."
+		"en" 	"Elite Tarakeno Grunt"
 	}
 	"Tarakeno Agent"
 	{
@@ -8424,13 +8420,9 @@
 	{
 		"en" 	"Swears loyalty to Tarakeno while living a semi-normal life.\n-Stands still and fires a pistol at nearby enemies."
 	}
-	"Tarakeno Elite Agent"
+	"Elite Tarakeno Agent"
 	{
-		"en" 	"Tarakeno Elite Agent"
-	}
-	"Tarakeno Elite Agent Desc"
-	{
-		"en" 	"-Stands still and fires a pistol at nearby enemies.\n-The longer he continously attacks the faster he shoots."
+		"en" 	"Elite Tarakeno Agent"
 	}
 	"Tarakeno Mobster"
 	{
@@ -8440,13 +8432,9 @@
 	{
 		"en"	"Ensures that debts to Tarakeno are paid off.-Fires a rocket launcher at his enemies.\n-Avoids getting too close."
 	}
-	"Tarakeno Elite Mobster"
+	"Elite Tarakeno Mobster"
 	{
 		"en"	"Tarakeno Elite Mobster"
-	}
-	"Tarakeno Elite Mobster Desc"
-	{
-		"en"	"Never misses the mark when it comes to his duties.-Fires a homing rocket launcher at his enemies.\n-Avoids getting too close."
 	}
 	"Tarakeno Avenger"
 	{
@@ -8456,13 +8444,9 @@
 	{
 		"en"	"Remembers and avenges his fallen comrades.\n-Gains increased stats whenever a nearby ally dies.\n-Bonus stats drain over time. Gains an unusual when greatly empowered."
 	}
-	"Tarakeno Elite Avenger"
+	"Elite Tarakeno Avenger"
 	{
 		"en"	"Tarakeno Elite Avenger"
-	}
-	"Tarakeno Elite Avenger Desc"
-	{
-		"en"	"Has never left a single grudge remain unsettled.\n-Gains increased stats whenever a nearby ally dies.\n-Bonus stats partially drain over time. Gains an unusual when greatly empowered."
 	}
 	"Tarakeno Forerunner"
 	{
@@ -8472,6 +8456,10 @@
 	{
 		"en"	"Sent to those who have fallen out of grace with Tarakeno.\n-Charges in a slippery and hard to predict pattern.\n-Charge hits do more damage and deal knockback"
 	}
+	"Elite Tarakeno Forerunner"
+	{
+		"en"	"Tarakeno Elite Forerunner"
+	}
 	"Tarakeno Smokebomb"
 	{
 		"en" 	"Tarakeno Smokebomb"
@@ -8479,6 +8467,10 @@
 	"Tarakeno Smokebomb Desc"
 	{
 		"en" 	"Hinders and causes confusion on the frontlines.\n-On death explodes into a cloud of smoke impairing vision.\n-Also applies a buff to enemies giving them a movement speed increase and chacne to dodge."
+	}
+	"Elite Tarakeno Smokebomb"
+	{
+		"en"	"Tarakeno Elite Smokebomb"
 	}
 	"Tarakeno Ninja"
 	{
@@ -8488,6 +8480,10 @@
 	{
 		"en"	"Takes advantage of the chaos caused by the other Tarakeno members.\n-Jumps every so often towards an enemy and rapidly throws kunais."
 	}
+	"Elite Tarakeno Ninja"
+	{
+		"en"	"Elite Tarakeno Ninja"
+	}
 	"Tarakeno Executor"
 	{
 		"en" 	"Tarakeno Executor"
@@ -8496,13 +8492,9 @@
 	{
 		"en" 	"Ensures that civil unrest doesn't affect Tarakeno's plans.\n-Each shot does damage based on the target's max health.\n-Moves slowly and his gun is short range.\n-Spawns in with a notification."
 	}
-	"Tarakeno Elite Executor"
+	"Elite Tarakeno Executor"
 	{
-		"en" 	"Tarakeno Elite Executor"
-	}
-	"Tarakeno Elite Executor Desc"
-	{
-		"en" 	"Hides within the populations of other nations to keep Oshimuno's existance a secret.\n-Each shot does damage based on the target's max health.\n-Moves slowly and his gun is short range.\n-Spawns in silently and makes almost no sounds."
+		"en" 	"Elite Tarakeno Executor"
 	}
 	"Street Chef"
 	{
@@ -8512,13 +8504,9 @@
 	{
 		"en" 	"Serves the best seafood dishes.\n-Deals extra damage to targets based on their missing health."
 	}
-	"Michelin Chef"
+	"Elite Michelin Chef"
 	{
-		"en" 	"Michelin Chef"
-	}
-	"Michelin Chef Desc"
-	{
-		"en" 	"Only caters to the tastes of the elite.\n-Deals extra damage to targets based on their missing health.\n-Heals nearby enemies with every hit."
+		"en" 	"Elite Michelin Chef"
 	}
 	"Crippling Gambler"
 	{
@@ -8558,7 +8546,7 @@
 	}
 	"Shibuya Bouncer Desc"
 	{
-		"en" 	"One of the many Shibuya bouncers. \n-Every fourth hit does extreme damage and knockback. \n-Gains an unusual right before the empowered punch."
+		"en" 	"One of the many Shibuya bouncers. \n-Takes reduced damage from ranged, burn and bleed. \n-Every fourth hit does extreme damage and knockback. \n-Gains an unusual right before the empowered punch."
 	}
 	"Shibuya Bartender"
 	{
@@ -8739,6 +8727,14 @@
 	"Steam Machination Desc"
 	{
 		"en" 	"One of Tarakeno's greatest creations.\n-Starts out resilient and slow.\n-Enrages after enough time, enrages faster when taking damage.\n-While enraged constantly emits deadly steam and acts far faster at the cost of worse defenses."
+	}
+	"Saigai Cannon"
+	{
+		"en" 	"Saigai Cannon"
+	}
+	"Saigai Cannon Desc"
+	{
+		"en" 	"The anchor of oblivion. \n-Must be activated by damaging it. \n-Searches for the Highest Hp enemy on the field and bombards its location after a delay. \n-Can only be fired a few times per wave."
 	}
 	"King"
 	{

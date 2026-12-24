@@ -207,10 +207,10 @@ static void ClotThink(int iNPC)
 				npc.m_flSpiritCalling = gameTime + CALLING_DELAY;
 				ParticleEffectAt(vecTarget, "bl_killtaunt_lightning02", 2.0);
 
-				SmiteNpcToDeath(npc.m_iTargetAlly);
 				b_DoGibThisNpc[npc.m_iTargetAlly] = false;
 				b_NoKillFeed[npc.m_iTargetAlly] = true;
 				b_NpcForcepowerupspawn[npc.m_iTargetAlly] = 0;
+				SmiteNpcToDeath(npc.m_iTargetAlly);
 				
 				switch(GetRandomInt(0,2))
 				{

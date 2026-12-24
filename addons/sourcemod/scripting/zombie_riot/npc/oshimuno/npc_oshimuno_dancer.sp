@@ -61,9 +61,9 @@ void OshimunoDancerOnMapStart()
 	NPC_Add(data);
 }
 
-static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team)
+static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team, const char[] data)
 {
-	return OshimunoDancer(vecPos, vecAng, team);
+	return OshimunoDancer(vecPos, vecAng, team, data);
 }
 
 methodmap OshimunoDancer < CClotBody
@@ -98,7 +98,7 @@ methodmap OshimunoDancer < CClotBody
 		public set(float TempValueForProperty) 	{ fl_AbilityOrAttack[this.index][0] = TempValueForProperty; }
 	}
 	
-	public OshimunoDancer(float vecPos[3], float vecAng[3], int ally)
+	public OshimunoDancer(float vecPos[3], float vecAng[3], int ally, const char[] data)
 	{
 		OshimunoDancer npc = view_as<OshimunoDancer>(CClotBody(vecPos, vecAng, "models/player/scout.mdl", "1.0", "1000", ally));
 		
@@ -111,7 +111,6 @@ methodmap OshimunoDancer < CClotBody
 		npc.m_iNpcStepVariation = STEPTYPE_NORMAL;
 
 		
-
 		func_NPCDeath[npc.index] = ClotDeath;
 		func_NPCOnTakeDamage[npc.index] = Generic_OnTakeDamage;
 		func_NPCThink[npc.index] = ClotThink;
@@ -122,13 +121,26 @@ methodmap OshimunoDancer < CClotBody
 		npc.m_iState = 2; // 0 is for normally walking || 1 is for flipping || 2 is for dancing
 		
 		npc.m_iWearable1 = npc.EquipItem("head", "models/workshop/weapons/c_models/c_invasion_bat/c_invasion_bat.mdl");
-		SetEntityRenderColor(npc.m_iWearable1, GetRandomInt(0, 255), GetRandomInt(0, 255), GetRandomInt(0, 255), 255);
+		//SetEntityRenderColor(npc.m_iWearable1, GetRandomInt(0, 255), GetRandomInt(0, 255), GetRandomInt(0, 255), 255);
+		NpcColourCosmetic_ViaPaint(npc.m_iWearable1, GetURandomInt() % (16777215 + 1));
 
 		npc.m_iWearable2 = npc.EquipItem("head", "models/workshop/player/items/scout/hwn2025_buzz_kill/hwn2025_buzz_kill.mdl");
 
 		npc.m_iWearable3 = npc.EquipItem("head", "models/workshop/player/items/scout/hwn2025_torn_terror/hwn2025_torn_terror.mdl");
 		SetEntProp(npc.m_iWearable3, Prop_Send, "m_nSkin", 1);
 
+		if(StrContains(data, "popstar_spawn") != -1)
+		{
+			TeleportDiversioToRandLocation(npc.index, true, 1500.0, 500.0, .NeedLOSPlayer = false);
+			FreezeNpcInTime(npc.index, 1.0);
+			
+			float flPos[3], flAng[3];
+			npc.GetAttachment("eyes", flPos, flAng);
+			
+			npc.m_iWearable9 = ParticleEffectAt_Parent(flPos, "unusual_icrown_plasma_blue", npc.index, "eyes", {0.0,0.0,0.0}); // using wearable9 for unusuals
+			ParticleEffectAt(flPos, "bl_killtaunt_lightning02", 2.0);
+		}
+		
 		SetEntProp(npc.index, Prop_Send, "m_nSkin", 1);
 		SetVariantInt(3);
 		AcceptEntityInput(npc.index, "SetBodyGroup");
@@ -270,28 +282,6 @@ void OshimunoDancerSpeed(OshimunoDancer npc, float distance, float gameTime)
 		}
 	}
 }
-/*
-public Action DancerOnTakeDamage(int victim, int &attacker, int &inflictor, float &damage, int &damagetype, int &weapon, float damageForce[3], float damagePosition[3], int damagecustom)
-{	
-	OshimunoDancer npc = view_as<OshimunoDancer>(victim); // something is broken here and it doesnt work properly || TODO: fix later
-	if(CheckInHud())
-		return Plugin_Changed;
-	if(f_TimeFrozenStill[victim] > GetGameTime(victim))
-		return Plugin_Changed;
-	float HitChance = 0.3; //70% dodge chance while dancing
-	if(GetRandomFloat(0.0, 1.0) < HitChance && npc.m_iState != 0) // dont do dodge chance if not dancing
-		return Plugin_Changed;
-	float chargerPos[3];
-	GetEntPropVector(victim, Prop_Data, "m_vecAbsOrigin", chargerPos);
-	chargerPos[2] += 90.0;
-	TE_ParticleInt(g_particleMissText, chargerPos);
-	TE_SendToAll();
-	int Rand = GetRandomInt(0, sizeof(MissSound) - 1);
-	EmitSoundToAll(MissSound[Rand], victim, _, 80);
-	damage = 0.0;
-	return Plugin_Changed;
-}
-*/
 static void ClotDeath(int entity)
 {
 	OshimunoDancer npc = view_as<OshimunoDancer>(entity);
@@ -313,4 +303,7 @@ static void ClotDeath(int entity)
 	
 	if(IsValidEntity(npc.m_iWearable5))
 		RemoveEntity(npc.m_iWearable5);
+
+	if(IsValidEntity(npc.m_iWearable9))
+		RemoveEntity(npc.m_iWearable9);
 }

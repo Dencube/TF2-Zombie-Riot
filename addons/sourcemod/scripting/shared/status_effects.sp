@@ -12466,6 +12466,7 @@ static void NothingThereSpawn(int victim, StatusEffect Apply_MasterStatusEffect,
 	GetEntPropVector(victim, Prop_Data, "m_angRotation", ang);
 	
 	NPC_CreateByName("npc_nothing_there", -1, pos, ang, TFTeam_Red);
+	#endif
 }
 
 void StatusEffects_SmokeScreen()
@@ -12669,6 +12670,7 @@ static void SpiritFireThink(int victim, StatusEffect Apply_MasterStatusEffect, E
 	float value = Apply_StatusEffect.DataForUse
 	SDKHooks_TakeDamage(victim, 0, 0, value, DMG_TRUEDAMAGE, -1, {0.0,0.0,0.0}, pos, false, (ZR_DAMAGE_DO_NOT_APPLY_BURN_OR_BLEED | ZR_DAMAGE_IGNORE_DEATH_PENALTY));
 }
+
 void StatusEffects_Adoration()
 {
 	StatusEffect data;
@@ -12678,14 +12680,16 @@ void StatusEffects_Adoration()
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), ""); //dont display above head, so empty
 	//-1.0 means unused
 	data.DamageTakenMulti 			= -1.0;
-	data.DamageDealMulti			=  0.2;
+	data.DamageDealMulti			=  0.10;
 	data.MovementspeedModif			=  1.2;
 	data.Positive 					= true;
 	data.ShouldScaleWithPlayerCount = false;
+	data.TimerRepeatCall_Func 		= AdorationThink;
 	data.Slot						= 21; //0 means ignored
 	data.SlotPriority				= 1; //if its higher, then the lower version is entirely ignored.
 	StatusEffect_AddGlobal(data);
 }
+
 void StatusEffects_ExtremeAdoration()
 {
 	StatusEffect data;
@@ -12694,15 +12698,26 @@ void StatusEffects_ExtremeAdoration()
 	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "!⍝!");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), ""); //dont display above head, so empty
 	//-1.0 means unused
-	data.DamageTakenMulti 			=  0.8;
-	data.DamageDealMulti			=  0.35;
-	data.MovementspeedModif			=  1.2;
+	data.DamageTakenMulti 			= -1.0;
+	data.DamageDealMulti			=  0.20;
+	data.MovementspeedModif			=  1.4;
 	data.Positive 					= true;
 	data.ShouldScaleWithPlayerCount = false;
+	data.TimerRepeatCall_Func 		= AdorationThink;
 	data.Slot						= 21; //0 means ignored
 	data.SlotPriority				= 2; //if its higher, then the lower version is entirely ignored.
 	StatusEffect_AddGlobal(data);
 }
+
+static void AdorationThink(int victim, StatusEffect Apply_MasterStatusEffect, E_StatusEffect Apply_StatusEffect)
+{
+	if(IsEntityAlive(victim))
+	{
+		float healing = float(ReturnEntityMaxHealth(victim));
+		HealEntityGlobal(victim, victim, healing * 0.0035, 1.0, 1.0, HEAL_NO_RULES);
+	}
+}
+
 void StatusEffects_GrandMastersBlessing()
 {
 	StatusEffect data;
@@ -12718,5 +12733,5 @@ void StatusEffects_GrandMastersBlessing()
 	data.Slot						= 0;
 	data.SlotPriority				= 0;
 	StatusEffect_AddGlobal(data);
-#endif
+
 }
